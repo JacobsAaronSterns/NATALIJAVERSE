@@ -1,0 +1,473 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Natalijaverse Ultimate Deluxe</title><style>
+:root{color-scheme:dark}body{margin:0;background:#10151e;color:#e3f9e8;font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:18px}h1,h2{color:#92f5bb}section{background:#1b2632;border:1px solid #426c5b;border-radius:12px;padding:16px;margin:12px 0}button{background:#254b3d;border:1px solid #76dca8;color:white;border-radius:7px;padding:10px 13px;margin:4px;cursor:pointer}button:hover,button:focus{background:#376d57}button:disabled{opacity:.45;cursor:not-allowed}.stats{display:flex;flex-wrap:wrap;gap:9px}.stats span{background:#283c48;padding:5px 9px;border-radius:5px}#log{max-height:190px;overflow:auto}small{color:#b6c9c1}.actions{display:flex;flex-wrap:wrap}input{padding:8px;max-width:100%}pre{white-space:pre-wrap}#notice{color:#ffd98d}
+.achievement-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.achievement-summary div,.achievement-card{background:#243442;border:1px solid #426c5b;border-radius:9px;padding:12px}.achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}.achievement-card.locked{opacity:.72}.achievement-card strong{display:block;color:#d9ffdf}.achievement-card small{display:block;margin-top:5px}.achievement-card progress{width:100%;height:12px;accent-color:#7be0a7}.achievement-card .status{font-size:12px;color:#a7e7c1}.achievement-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.achievement-tools label{display:flex;align-items:center;gap:5px}.achievement-tools select{background:#182832;color:white;padding:8px;border:1px solid #7be0a7;border-radius:6px}
+.hub-objective{border:2px solid #8df2b6;background:#203f38}.hub-primary{background:#397d5e;font-weight:750;font-size:1.1rem;padding:13px 18px}.hub-group{margin:14px 0}.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.hub-card{border:1px solid #537f70;border-radius:10px;padding:13px;background:#20323d;display:flex;flex-direction:column}.hub-card h4{margin:0;color:#a7ffca;font-size:1.05rem}.hub-card p{flex:1;margin:8px 0 12px}.hub-card button{align-self:flex-start}@media(max-width:480px){.hub-grid{grid-template-columns:1fr}}.hub-icon{display:inline-block;vertical-align:middle;margin-right:9px;color:#8cecb5;flex-shrink:0}.hub-card h4,.hub-group h3,.hub-objective h3{display:flex;align-items:center}
+#game>p{white-space:pre-line;line-height:1.7;color:#d4e8dc}button{transition:background .15s ease,transform .15s ease}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #e5ffe8;outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}#notice:not(:empty){background:#3a3427;padding:9px;border-radius:6px}#log>div{border-bottom:1px solid #34514a;padding:5px 0}#game h2{margin-top:0}.combat-meter{margin:12px 0;padding:10px;border:1px solid #4b7563;border-radius:8px;background:#16252b}.combat-meter label{display:block;margin-bottom:5px;font-weight:650}.combat-meter progress{width:100%;height:16px;accent-color:#80d8a0}.combat-hint{color:#b9d8ca;font-size:.9rem}
+
+.result-panel{padding:22px;border:2px solid #6b9d82;border-radius:14px;background:linear-gradient(145deg,#1a3530,#172833);margin-top:14px}.result-panel.victory{border-color:#8de6aa}.result-panel.defeat{border-color:#e5aa86;background:linear-gradient(145deg,#402b2c,#172833)}.result-panel.ending{border-color:#b6b0f2}.result-panel h3{font-size:1.4rem;margin:0 0 10px}.result-panel p{white-space:pre-line}.result-badge{font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#a7e7c1}.result-panel.defeat .result-badge{color:#ffd2ac}.result-facts{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.result-facts span{background:#243d42;padding:8px 12px;border-radius:8px}.result-panel button{font-weight:700}
+
+/* Result animations are decorative only; controls remain usable immediately. */
+@keyframes resultEnter{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes victoryGlow{0%,100%{box-shadow:0 0 0 rgba(128,230,170,0)}45%{box-shadow:0 0 28px rgba(128,230,170,.22)}}
+@keyframes defeatJolt{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes endingShine{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes factReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-panel{animation:resultEnter .48s cubic-bezier(.2,.75,.2,1) both}
+.result-panel.victory{animation:resultEnter .48s ease-out both,victoryGlow 1.25s ease-in-out .45s 1}
+.result-panel.defeat{animation:resultEnter .38s ease-out both,defeatJolt .3s ease-in-out .4s 1}
+.result-panel.ending{background-image:linear-gradient(110deg,#242f49,#34345a,#242f49);background-size:220% 100%;animation:resultEnter .55s ease-out both,endingShine 2.5s ease-in-out .5s 1}
+.result-facts span{animation:factReveal .35s ease-out both}
+.result-facts span:nth-child(1){animation-delay:.2s}.result-facts span:nth-child(2){animation-delay:.32s}.result-facts span:nth-child(3){animation-delay:.44s}
+@media(prefers-reduced-motion:reduce){.result-panel,.result-panel.victory,.result-panel.defeat,.result-panel.ending,.result-facts span{animation:none!important;transition:none!important}}
+
+#achievement-toasts{position:fixed;right:18px;top:18px;z-index:1000;display:grid;gap:10px;max-width:min(340px,calc(100vw - 36px));pointer-events:none}
+.achievement-toast{background:#142b25;border:2px solid #6fe0a2;border-radius:12px;padding:13px 17px;color:#f3fff7;box-shadow:0 9px 25px #0009;animation:toast-in .35s ease-out both}
+.achievement-toast strong{display:block;color:#91ffc2;font-size:.82rem;letter-spacing:.08em}.achievement-toast span{display:block;margin-top:4px;font-weight:700}
+.damage-float{position:fixed;z-index:999;pointer-events:none;font-weight:900;font-size:1.6rem;color:#ffd88c;text-shadow:0 2px 5px #000,0 0 12px #000;animation:damage-rise 1.25s ease-out forwards}
+.damage-float.player{color:#ff9a9a}.damage-float.blocked{color:#a9f2d0}
+@keyframes damage-rise{0%{opacity:0;transform:translate(-50%,12px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
+@keyframes toast-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.achievement-toast,.damage-float{animation:none}.damage-float{opacity:1}}
+.training-event{border:2px solid #e5b25f;background:#332d2b;border-radius:12px;padding:18px}.training-event h2{color:#ffdf9a}.training-event button{display:block;text-align:left;width:100%;max-width:100%}@media(prefers-reduced-motion:reduce){.training-event{transition:none}}
+
+.dialogue-scene{border:2px solid #a4d9b5;background:linear-gradient(145deg,#1c3037,#182631);border-radius:16px;padding:20px;margin-top:14px}
+.dialogue-scene .scene-kicker{font-size:.78rem;letter-spacing:.14em;font-weight:800;color:#b4f6cd;text-transform:uppercase}
+.dialogue-scene .scene-intro{color:#d7e8df;margin:12px 0 20px;white-space:pre-line}
+.dialogue-line{background:#243b42;border-left:4px solid #8bdfae;border-radius:10px;padding:13px 16px;margin:10px 0}
+.dialogue-line:nth-of-type(even){border-left-color:#e5b25f;background:#343735}
+.dialogue-line .speaker{font-size:.78rem;letter-spacing:.1em;font-weight:800;color:#a7ffcb;margin-bottom:5px}
+.dialogue-line .spoken{font-size:1.1rem;line-height:1.55;color:#fff}
+.dialogue-scene .choices-title{margin:20px 0 6px;font-weight:750;color:#ffdf9a}
+.dialogue-scene .actions{display:grid;gap:8px}.dialogue-scene [hidden]{display:none!important}
+.dialogue-scene .actions button{display:block;width:100%;text-align:left;margin:0;padding:13px 15px;border-radius:10px;min-height:48px}
+.dialogue-scene .actions button:disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){.dialogue-scene,.dialogue-line{animation:none!important;transition:none!important}}
+
+.dialogue-line.teacher{border-left-color:#e7b26a;background:#3a3330}.dialogue-line.duplicate-teacher{border-left-color:#c2a6f4;background:#302e43}.dialogue-line.carol{border-left-color:#f0a0a0;background:#412d34}.dialogue-line.mirror-natalija{border-left-color:#9cbdff;background:#263650}
+.dialogue-line.teacher .speaker{color:#ffd39c}.dialogue-line.duplicate-teacher .speaker{color:#dac4ff}.dialogue-line.carol .speaker{color:#ffbaba}.dialogue-line.mirror-natalija .speaker{color:#b9d1ff}
+.dialogue-scene .continue-button{display:block;width:100%;margin:14px 0;background:#477d65;font-weight:800}.dialogue-scene .scene-progress{font-size:.88rem;color:#c9e6d5}
+.consequence-summary{border:2px solid #a2e6bc;border-radius:12px;padding:16px;background:#203b34;margin:14px 0}.consequence-summary h3{margin:0 0 8px;color:#aaffc8}.consequence-summary p{white-space:pre-line;margin:0}
+
+@keyframes characterEnter{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dialogue-scene{animation:characterEnter .38s ease-out both}.dialogue-line{animation:characterEnter .28s ease-out both}
+.dialogue-line.leon{border-left-color:#79e1a8;background:#203c34}.dialogue-line.leon .speaker{color:#b6ffd1}
+.dialogue-line.reading-ian{border-left-color:#b9b3ff;background:#302e48}.dialogue-line.reading-ian .speaker{color:#dad5ff}
+.dialogue-line.adam{border-left-color:#7fcef4;background:#253d4a}.dialogue-line.adam .speaker{color:#bdeaff}
+.dialogue-line.badam{border-left-color:#ff9dc7;background:#452e3c}.dialogue-line.badam .speaker{color:#ffd0e3}
+@media(prefers-reduced-motion:reduce){.dialogue-scene,.dialogue-line{animation:none!important}}
+
+.character-symbol{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;margin:4px auto 14px;background:#263e3c;border:2px solid var(--symbol-color,#80dbab);box-shadow:0 8px 22px #0005;animation:characterEnter .35s ease-out both}
+.character-symbol svg{width:48px;height:48px;stroke:var(--symbol-color,#80dbab);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.character-symbol{animation:none}}
+.tutorial-progress{font-size:.82rem;letter-spacing:.08em;color:#a7ddc4;margin:0 0 15px}.tutorial-progress progress{display:block;width:100%;height:9px;margin-top:7px}.tutorial-shop-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.tutorial-shop-cards article{border:1px solid #4b806b;border-radius:12px;padding:13px;background:#182e2b}.tutorial-shop-cards strong,.tutorial-shop-cards small{display:block}.tutorial-shop-cards small{margin-top:7px;color:#bed7d0}
+
+/* Presentation-only tutorial transitions: no timers or progression changes. */
+@keyframes tutorialSceneArrive{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tutorialCardArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+#game.tutorial-transition>h2,#game.tutorial-transition>.tutorial-progress,#game.tutorial-transition>.dialogue-scene,#game.tutorial-transition>.tutorial-shop-cards,#game.tutorial-transition>.actions{animation:tutorialSceneArrive .32s cubic-bezier(.2,.8,.2,1) both}
+#game.tutorial-transition>.tutorial-progress{animation-delay:.04s}
+#game.tutorial-transition>.dialogue-scene{animation-delay:.07s}
+#game.tutorial-transition>.tutorial-shop-cards{animation-delay:.11s}
+#game.tutorial-transition>.actions{animation-delay:.14s}
+#game.tutorial-transition .tutorial-shop-cards article{animation:tutorialCardArrive .3s ease-out both}
+#game.tutorial-transition .tutorial-shop-cards article:nth-child(2){animation-delay:.08s}
+#game.tutorial-transition .tutorial-shop-cards article:nth-child(3){animation-delay:.16s}
+@media(prefers-reduced-motion:reduce){#game.tutorial-transition>h2,#game.tutorial-transition>.tutorial-progress,#game.tutorial-transition>.dialogue-scene,#game.tutorial-transition>.tutorial-shop-cards,#game.tutorial-transition>.actions,#game.tutorial-transition .tutorial-shop-cards article{animation:none!important}}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+.dialogue-line[data-speaker='shopkeeper'],.dialogue-line.shopkeeper{border-color:#f2c879!important;background:#383020!important}
+</style></head><body><main><h1>Natalijaverse Ultimate Deluxe <small style='font-size:.45em'>v5.0 Release Candidate</small></h1><small>Single-file paradox RPG. No emojis. Your choices, not luck, determine the endings.</small><section><div id="stats" class="stats"></div><p id="notice" aria-live="polite"></p><div class="actions"><button data-action="hub">Hub</button><button data-action="tutorial">Tutorial</button><button data-action="help">Help</button><button data-action="shop">Shop</button><button type="button" id="download-game" style="background:#176a51;color:white;font-weight:700">Download Game v5.0 (HTML)</button><button data-action="save">Download Save</button><button data-action="sheet">Download Character Sheet</button><button data-action="import">Import Save</button><button data-action="restart">New Game</button></div><input type="file" id="file" accept=".json,application/json" hidden></section><section id="game" aria-live="polite"></section><section><h3>Event Log</h3><div id="log"></div></section></main><div id="achievement-toasts" role="status" aria-live="polite" aria-atomic="false"></div><script>
+'use strict';
+const KEY='natalijaverse_ultimate_v1';
+const defaults=()=>({stage:0,cleared:[],hp:100,maxHp:100,sanity:100,logic:100,chicken:0,teacher:0,gold:20,mewing:0,leon:0,ian:0,adam:0,badam:0,ach:[],inventory:{},boss:null,ending:null,turn:0,originalSeen:false,puzzles:{},attempts:{},trainingPressure:0,trainingRepeat:0,trainingLast:"",trainingSessions:0,teacherEventDone:false,teacherEventActive:false,teacherDecision:null,chickenEventDone:false,mewEventDone:false,activeConsequence:null,carolPriceSurcharge:0,mirrorSuspicion:0,garyInspectionDone:false,garyInspectionActive:false,garyInspectionDecision:null});
+let s=defaults(), messages=[];
+const $=id=>document.getElementById(id);
+const stages=[{name:'Hall of Mirrors',boss:'Teacher',hp:100,reward:25},{name:'Cafeteria of Destiny',boss:'Lunch Lady Carol',hp:150,reward:50},{name:'Library Basement',boss:'The Encyclopaedia',hp:200,reward:70},{name:'Mirror Dimension',boss:'Mirror Natalija',hp:300,reward:100},{name:'Principal Office',boss:'Principal Gary',hp:400,reward:150}];
+const items=[['Chicken Bake',3,'chicken',1],['Energy Drink',5,'sanity',15],['Logic Notes',5,'logic',15],["Leon's Guide",20,'leon',5],["Ian's Reading List",20,'ian',5],["Adam's Debate Notes",15,'adam',5],['Mewing Manual',30,'mewing',10],['Chaos Investment',30,'badam',10],['Teacher Repellent',50,'teacher',-50],['Golden Chicken Bake',100,'chicken',25],['Supreme Homework Pass',150,'pass',1],['Paradox Stabilizer',200,'balance',1],['First Aid Kit',12,'hp',30]];
+function clamp(){for(const k of ['hp','sanity','logic','chicken','teacher','gold','mewing','leon','ian','adam','badam'])s[k]=Math.max(0,Math.min(k==='hp'?s.maxHp:999,Number(s[k])||0));}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){notice('Browser storage unavailable; use Download Save.');}}
+function notice(t){$('notice').textContent=t;}
+function log(t){messages.unshift(t);messages=messages.slice(0,12);$('log').replaceChildren(...messages.map(x=>{let d=document.createElement('div');d.textContent=x;return d;}));}
+
+const toastQueue=[];let toastActive=false;
+function showNextAchievement(){if(toastActive||!toastQueue.length)return;toastActive=true;const title=toastQueue.shift(),box=document.createElement('div');box.className='achievement-toast';const heading=document.createElement('strong');heading.textContent='ACHIEVEMENT UNLOCKED';const name=document.createElement('span');name.textContent=title;box.append(heading,name);$('achievement-toasts').append(box);setTimeout(()=>{box.remove();toastActive=false;showNextAchievement();},3100);}
+function achievementPopup(title){toastQueue.push(title);showNextAchievement();}
+function floatingDamage(amount,target){const area=$('game');if(!area)return;const anchor=area.querySelector('.combat-meter')||area;const rect=anchor.getBoundingClientRect();const el=document.createElement('div');el.className='damage-float '+(target==='player'?'player':amount===0?'blocked':'');el.textContent=amount===0?'BLOCKED':'-'+amount;el.style.left=Math.max(35,Math.min(window.innerWidth-35,rect.left+rect.width*(target==='player'?.25:.75)))+'px';el.style.top=Math.max(85,Math.min(window.innerHeight-70,rect.top+Math.min(95,rect.height/2)))+'px';document.body.append(el);setTimeout(()=>el.remove(),1250);}
+
+function achieve(a){if(!s.ach.includes(a)){s.ach.push(a);log('Achievement unlocked: '+a);achievementPopup(a);}}
+function update(){clamp();$('stats').replaceChildren(...['hp','sanity','logic','chicken','teacher','gold','mewing','leon','ian','adam','badam'].map(k=>{let x=document.createElement('span');x.textContent=k.toUpperCase()+': '+s[k];return x;}));persist();}
+function show(title,text,buttons){$('game').classList.remove('training-event','tutorial-transition');$('game').replaceChildren();let h=document.createElement('h2');h.textContent=title;$('game').append(h);let p=document.createElement('p');p.textContent=text;$('game').append(p);let div=document.createElement('div');div.className='actions';for(const [label,action,arg,disabled] of buttons){let b=document.createElement('button');b.textContent=label;b.dataset.action=action;if(arg!==undefined)b.dataset.arg=arg;b.disabled=!!disabled;div.append(b);}$('game').append(div);if(title==='CONSEQUENCE RESOLVED'){const box=document.createElement('section');box.className='consequence-summary';const h=document.createElement('h3');h.textContent='YOUR CHOICE CHANGED REALITY';const summary=document.createElement('p');summary.textContent=text;box.append(h,summary);p.remove();$('game').insertBefore(box,div);}update();}
+function eventRoll(){s.turn++;if(s.turn%4!==0)return;const n=Math.floor(Math.random()*7);const events=[()=>{s.chicken+=3;log('Chicken Rain: +3 chicken bakes.');},()=>{s.teacher+=12;log('Teacher duplicated: +12 confusion.');},()=>{s.logic=Math.max(0,s.logic-8);log('Identity crisis: -8 logic.');},()=>{s.gold+=15;log('Found paradox gold: +15.');},()=>{s.sanity=Math.max(0,s.sanity-8);log('Infinite homework: -8 sanity.');},()=>{s.mewing+=3;log('Mysterious mewing lesson: +3.');},()=>{s.chicken+=1;s.gold+=5;log('Chicken coupon redeemed.');}];events[n]();if(Math.random()<.01&&!s.originalSeen){s.originalSeen=true;s.gold+=40;achieve('Original Natalija Encounter');log('Original Natalija appeared and gave you 40 gold.');}}
+const hubIcons={
+ quest:'M4 18h16 M7 18V6l5-3 5 3v12 M10 10h4 M12 8v7',
+ prepare:'M3 7h18v12H3z M7 7V4h10v3 M3 12h18',
+ explore:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
+ progress:'M5 20V9h4v11 M10 20V4h4v16 M15 20v-7h4v7',
+ shop:'M3 9h18l-2 11H5z M4 9l2-5h12l2 5 M9 13h6',
+ training:'M4 17l13-13 3 3-13 13z M13 8l3 3 M3 21h8',
+ npcs:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M2 20v-4c0-3 12-3 12 0v4 M13 15c3-2 9-1 9 2v3',
+ mirror:'M5 3h14v18H5z M9 7l-2 3 M15 13l-3 4',
+ puzzles:'M4 4h7v5h3V4h6v7h-5v3h5v6h-7v-5h-3v5H4v-7h5v-3H4z',
+ achievements:'M7 4h10v8l-5 4-5-4z M7 6H3v4l4 3 M17 6h4v4l-4 3 M9 20h6 M12 16v4',
+ inventory:'M4 7h16v14H4z M8 7V4h8v3 M4 12h16',
+ escape:'M4 3h12v18H4z M16 12h5 M18 9l3 3-3 3 M12 12h1'
+};
+function hubIcon(name){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','26');svg.setAttribute('height','26');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','hub-icon');path.setAttribute('d',hubIcons[name]||hubIcons.quest);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.7');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;}
+
+function hub(){
+ if(s.ending)return endingScreen();
+ const next=s.stage<stages.length?stages[s.stage]:null;
+ const solved=puzzleDefs.filter(p=>s.puzzles&&s.puzzles[p[0]]).length;
+ const title=next?'Defeat '+next.boss:'Complete any remaining paradox puzzles';
+ show('Paradox Hub','Your goal: defeat five bosses, solve six paradox puzzles, and unlock the True Ending. Training choices can now trigger interactive consequences.',[]);
+ const root=$('game');
+ const objective=document.createElement('section');objective.className='hub-objective';
+ const heading=document.createElement('h3');heading.textContent='CURRENT OBJECTIVE: '+title;heading.prepend(hubIcon('quest'));objective.append(heading);
+ const detail=document.createElement('p');detail.textContent=next?'Stage '+(s.stage+1)+' of 5: '+next.name+'. Recommended: check HP and buy First Aid Kits before battle.':'Bosses defeated: 5/5. Puzzle seals: '+solved+'/6. Open Paradox Puzzles or the Escape Hatch.';objective.append(detail);
+ const main=document.createElement('button');main.textContent=next?'CONTINUE ADVENTURE':'CHECK ENDINGS';main.dataset.action=next?'stage':'escape';main.className='hub-primary';objective.append(main);root.append(objective);
+ const categories=[
+ ['PREPARE FOR BATTLE',[
+ ['Shop','Buy First Aid Kits, Chicken Bakes and upgrades using Gold.','shop'],
+ ['Training','Earn Gold, improve stats and prepare for difficult fights.','training']]],
+ ['EXPLORE THE WORLD',[
+ ['NPC Hub','Meet Leon, Reading Ian, Adam and Badam. Build relationships for secret endings.','npcs'],
+ ['Hall of Mirrors','Answer strange identity questions and gain small rewards.','mirror']]],
+ ['PUZZLES AND PROGRESS',[
+ ['Paradox Puzzles','Solve six stage-locked puzzles required for the True Ending.','puzzles'],
+ ['Achievements','See unlocked challenges and progress towards new ones.','achievements'],
+ ['Inventory','Check supplies, First Aid Kits and special items you own.','inventory'],
+ ['Escape Hatch','View endings currently unlocked by your choices.','escape']]]];
+ for(const [label,cards] of categories){const group=document.createElement('section');group.className='hub-group';const h=document.createElement('h3');h.textContent=label;h.prepend(hubIcon(label==='PREPARE FOR BATTLE'?'prepare':label==='EXPLORE THE WORLD'?'explore':'progress'));group.append(h);const grid=document.createElement('div');grid.className='hub-grid';for(const [name,description,action] of cards){const card=document.createElement('article');card.className='hub-card';const ch=document.createElement('h4');ch.textContent=name;ch.prepend(hubIcon(action));const p=document.createElement('p');p.textContent=description;const b=document.createElement('button');b.textContent='OPEN '+name.toUpperCase();b.dataset.action=action;card.append(ch,p,b);grid.append(card);}group.append(grid);root.append(group);}
+}
+function mirror(){show('Hall of Mirrors','A mirror asks: Who are you?', [['Natalija','identity','yes'],['Not Natalija','identity','no'],['Chicken Bake','identity','bake'],['Back','hub']]);}
+function identity(v){if(v==='yes'){s.sanity+=5;achieve('Identity Confirmed');}if(v==='no')s.logic=Math.max(0,s.logic-10);if(v==='bake')s.chicken++;eventRoll();log('The mirror accepts your answer. Somehow.');hub();}
+function npcs(){show('NPC Hub','Everyone has opinions. Some are even their own.',[['Leon','npc','leon'],['Reading Ian','npc','ian'],['Adam','npc','adam'],['Badam','npc','badam'],['Back','hub']]);}
+function npc(n){const desc={leon:'Leon studies the scoreboard and distrusts Mirror Leon.',ian:'Reading Ian has been reading Book Two before Book One.',adam:'Adam is debating a chair. The chair is winning.',badam:'Badam wears a fake moustache and denies being Adam.'};show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+desc[n],[['Talk','talk',n],...(n==='leon'?[['Give Chicken Bake','give',n,s.chicken<1]]:[]),...(n==='ian'?[['Borrow Book','borrow']]:[]),...(n==='adam'?[['Debate','debate']]:[]),...(n==='badam'?[['Fund Chaos (5 gold)','fund',n,s.gold<5]]:[]),['Back','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
+function talk(n){if(checkForcedEnding())return;s[n]++;const lines={leon:'Leon: '+(['Never trust the scoreboard.','A compass helps you find the Hub. It cannot help you find common sense.','If the Shop looks suspicious, check your supplies before blaming the universe.','You are finding your own way now. Just remember to save before doing something ridiculous.'][(s.leon-1)%4]),ian:'Ian: '+(['The ending is in the footnotes.','I found a chapter about paradoxes. Unfortunately, it references itself.','The library has three copies of a book that was never written. I have reserved all of them.','Read carefully. Sometimes the clue is what the page refuses to say.'][(s.ian-1)%4]),adam:'Adam: '+(['The chair is cheating.','You came back? Good. I have been watching that chair. It moved when nobody was looking.','I tested my theory. The chair only cheats when the scoreboard is watching.','New plan: we distract the scoreboard, then question the chair. Quietly.'][(s.adam-1)%4]),badam:'Badam: '+(['My moustache is completely authentic.','Someone accused me of causing chaos. I demand evidence. Preferably evidence I can destroy.','I have a flawless plan. It only requires you to ignore the first seventeen flaws.','If Gary asks, we were studying. If the Teacher asks, we were somewhere else.'][(s.badam-1)%4])};log(lines[n]);if(s[n]>=10)achieve(n+' Regular');eventRoll();if(checkForcedEnding())return;show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+lines[n].split(': ').slice(1).join(': '),[['Continue Conversation','npc',n],['Back to NPC Hub','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
+function give(){if(s.chicken>0){s.chicken--;s.leon+=2;log('Leon accepts the chicken bake.');}npc('leon');}
+function borrow(){s.ian+=2;s.logic+=5;log('Borrowed Paradox Theory: +5 logic.');eventRoll();npc('ian');}
+function debate(){s.adam+=2;s.logic+=3;log('Adam changes the subject. +3 logic.');npc('adam');}
+function fund(){if(s.gold>=5){s.gold-=5;s.badam+=3;log('Badam funded another questionable plan.');}npc('badam');}
+function shop(){show('Expanded Chicken Bake Shop','Buy supplies before boss fights. First Aid Kits restore 40 HP in battle, and Homework Passes block one attack. Gold is earned from bosses and training.',[...items.map((x,i)=>[x[0]+' ('+(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))+' gold)','buy',String(i),s.gold<(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))]),['Talk to Shopkeeper','shopTalk'],['Back','hub']]);}
+function shopTalk(){s.shopTalkCount=(Number(s.shopTalkCount)||0)+1;const lines=['Welcome! Supplies are cheaper than defeat. Usually.','You again? I should start charging rent for this conversation.','The First Aid Kits are real. The warranty is a philosophical question.','I once sold a Homework Pass to a teacher. Nobody has seen the homework since.'];show('Shopkeeper','SHOPKEEPER: '+lines[(s.shopTalkCount-1)%lines.length],[['Talk Again','shopTalk'],['Browse Shop','shop'],['Return to Hub','hub']]);formatDialogueScene();addCharacterSymbol('shopkeeper');}
+function buy(i){const [name,cost,k,amount]=items[Number(i)];const actualCost=cost+(name==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0);if(!name||s.gold<actualCost)return shop();s.gold-=actualCost;if(name==='First Aid Kit'&&s.carolPriceSurcharge>0)s.carolPriceSurcharge--;if(k==='pass')s.inventory.pass=(s.inventory.pass||0)+1;else if(k==='balance'){s.logic=42;s.sanity=42;achieve('Perfect Balance');}else s[k]+=amount;s.inventory[name]=(s.inventory[name]||0)+1;achieve('First Purchase');log('Bought '+name+'.');shop();}
+function inventory(){show('Inventory',Object.entries(s.inventory).map(([k,v])=>k+': '+v).join('\n')||'Empty.',[['Back','hub']]);}
+function training(){if(checkForcedEnding())return;if(s.garyInspectionActive)return garyInspection();if(s.activeConsequence)return consequenceEvent();if(s.teacherEventActive)return teacherEvent();show('Paradox Training','Reality Stability: '+(100-s.trainingPressure)+'%. '+forcedWarning()+' Repeating an action raises pressure faster. At 30 pressure, Teacher Duplication interrupts training. Argue With Teacher and Mew add only 2 pressure each; you can spend 20 Gold to remove 30 pressure.',[['Farm Chicken (+5)','train','chicken'],['Argue With Teacher (+15)','train','teacher'],['Question Reality (-10 logic)','train','logic'],['Read Forbidden Book (-10 sanity)','train','sanity'],['Mew (+5)','train','mewing'],['Earn Gold (+10)','train','gold'],['Balance Universe (42/42)','train','balance'],['Restore Logic and Sanity','train','restore'],['Stabilise Reality (20 Gold, -30 Pressure)','train','stabilise',s.gold<20],['Escape Hatch','escape'],['Back','hub']]);}
+function train(k){if(checkForcedEnding())return;if(k==='stabilise'){if(s.gold<20)return training();s.gold-=20;s.trainingPressure=Math.max(0,s.trainingPressure-30);s.trainingRepeat=0;s.trainingLast='';return training();}if(k==='balance'){s.logic=42;s.sanity=42;achieve('Perfect Balance');}else if(k==='restore'){s.logic=100;s.sanity=100;}else if(k==='logic'||k==='sanity')s[k]=Math.max(0,s[k]-10);else s[k]+=k==='teacher'?15:k==='gold'?10:5;if(k==='mewing'&&s.mewing>=25)achieve('Mew Master');eventRoll();
+   const base={chicken:6,teacher:2,logic:9,sanity:9,mewing:2,gold:4,balance:5,restore:3}[k]||4;
+   s.trainingRepeat=s.trainingLast===k?s.trainingRepeat+1:1;s.trainingLast=k;s.trainingSessions++;
+   const repeatBonus=(k==='teacher'||k==='mewing')?0:[0,0,1,2,4,6][Math.min(s.trainingRepeat,5)];
+   s.trainingPressure=Math.min(100,s.trainingPressure+base+repeatBonus);
+   if(s.trainingPressure>=75&&s.trainingSessions>=12&&!s.garyInspectionDone){s.garyInspectionActive=true;return garyInspection();}
+   if(checkForcedEnding())return;
+   if(s.trainingPressure>=60&&!s.mewEventDone&&k==='mewing'){s.activeConsequence='mirror';return consequenceEvent();}
+   if(s.trainingPressure>=45&&!s.chickenEventDone&&k==='chicken'){s.activeConsequence='carol';return consequenceEvent();}
+   if(s.trainingPressure>=30&&!s.teacherEventDone){s.teacherEventActive=true;return teacherEvent();}
+   training();}
+  
+
+function addCharacterSymbol(key,target){
+ const panel=target||$('game').querySelector('.dialogue-scene');if(!panel)return;
+ const defs={
+ leon:{color:'#79e1a8',label:'Emerald compass',paths:['M12 2 22 12 12 22 2 12Z','M15.5 8.5 13 13 8.5 15.5 11 11Z']},
+ ian:{color:'#c5b5ff',label:'Lavender book',paths:['M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z','M12 5v15','M6 8h3','M15 8h3']},
+ adam:{color:'#8dd8ff',label:'Blue balance scales',paths:['M12 3v18','M5 7h14','M7 7l-4 7h8L7 7Z','M17 7l-4 7h8l-4-7Z','M8 21h8']},
+ teacher:{color:'#f2bd62',label:'Amber chalkboard',paths:['M3 4h18v13H3Z','M7 21h10','M12 17v4','M7 9h10','M7 12h6']},
+ duplicate:{color:'#bb9cff',label:'Purple duplicated chalkboards',paths:['M2 6h15v12H2Z','M7 3h15v12','M6 10h7']},
+ encyclopaedia:{color:'#d9c49a',label:'Gold encyclopaedia',paths:['M4 3h15v18H4Z','M7 3v18','M10 7h6','M10 11h6','M10 15h5']},
+ gary:{color:'#e36d79',label:'Dark red disciplinary folder',paths:['M2 5h8l2 3h10v12H2Z','M2 8h20','M7 12h10','M7 16h7']},
+ mirror:{color:'#83c9ff',label:'Blue fractured mirror',paths:['M5 2h14v20H5Z','M12 2l-3 7 5 3-4 10','M16 5l-2 7 4 4']},
+ carol:{color:'#ff9184',label:'Coral lunch tray',paths:['M3 7h18v11H3Z','M3 12h18','M12 7v11','M7 4h10']},
+ shopkeeper:{color:'#f2c879',label:'Golden shop counter and coin',paths:['M3 9h18v12H3Z','M2 5h20l-2 4H4Z','M7 14h10','M9 18h6','M12 2v3']},
+ badam:{color:'#ffacd0',label:'Pink theatrical mask',paths:['M4 5c5-3 11-3 16 0v7c0 5-4 8-8 10-4-2-8-5-8-10Z','M7 11h3','M14 11h3','M9 16c2 2 4 2 6 0']}
+ };
+ const d=defs[key];if(!d)return;
+ const wrap=document.createElement('div');wrap.className='character-symbol';wrap.style.setProperty('--symbol-color',d.color);wrap.setAttribute('role','img');wrap.setAttribute('aria-label',d.label);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ for(const pathData of d.paths){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',pathData);svg.append(path);}
+ wrap.append(svg);panel.insertBefore(wrap,panel.firstChild);
+}
+function formatDialogueScene(){
+ const root=$('game'),heading=root.querySelector('h2'),narrative=root.querySelector('p'),actions=root.querySelector('.actions');
+ if(!heading||!narrative||!actions)return;
+ const lines=(narrative.textContent||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const segments=[];
+ for(const line of lines){
+  const match=line.match(/^([A-Z][A-Z ]{2,25}):\s*(.+)$/);
+  if(match)segments.push({speaker:match[1],text:match[2]});
+  else segments.push({speaker:'',text:line});
+ }
+ const panel=document.createElement('div');panel.className='dialogue-scene';
+ const kicker=document.createElement('div');kicker.className='scene-kicker';kicker.textContent=root.querySelector('h2')?.textContent?.startsWith('Tutorial ')?'GUIDED TUTORIAL':'INTERACTIVE STORY EVENT';panel.append(kicker);
+ const progress=document.createElement('p');progress.className='scene-progress';panel.append(progress);
+ const stage=document.createElement('div');panel.append(stage);
+ const next=document.createElement('button');next.type='button';next.className='continue-button';next.textContent='Continue';panel.append(next);
+ const choices=document.createElement('div');choices.className='choices-title';choices.textContent='YOUR RESPONSE';
+ panel.append(choices,actions);choices.hidden=true;actions.hidden=true;
+ let index=0;
+ function renderLine(){
+  stage.replaceChildren();const item=segments[index];
+  if(item.speaker){
+   const box=document.createElement('div');box.className='dialogue-line '+item.speaker.toLowerCase().replace(/\s+/g,'-');
+   const name=document.createElement('div');name.className='speaker';name.textContent=item.speaker;
+   const speech=document.createElement('div');speech.className='spoken';speech.textContent=item.text;
+   box.append(name,speech);stage.append(box);
+  }else{const p=document.createElement('p');p.className='scene-intro';p.textContent=item.text;stage.append(p);}
+  progress.textContent='Scene '+(index+1)+' of '+segments.length;
+  next.textContent='Continue';next.hidden=index===segments.length-1;choices.hidden=index!==segments.length-1;actions.hidden=index!==segments.length-1;
+ }
+ next.addEventListener('click',()=>{
+  if(index<segments.length-1){index++;renderLine();}
+  else{next.hidden=true;progress.textContent='Choose your response';choices.hidden=false;actions.hidden=false;}
+ });
+ narrative.remove();root.append(panel);
+ if(segments.length)renderLine();else{next.hidden=true;choices.hidden=false;actions.hidden=false;}
+}
+
+function garyInspection(){
+ if(!s.garyInspectionActive)return training();
+ show("LIVE EVENT: Principal Gary's Inspection",
+  'The training room doors slam shut.\n\nPRINCIPAL GARY: Natalija. I have reviewed your training records.\nPRINCIPAL GARY: Twelve sessions, several unexplained incidents, and an alarming number of Chicken Bakes.\nPRINCIPAL GARY: Would you care to explain?',[
+  ['Accept Detention: lose up to 15 Gold, -25 Pressure','garyChoice','detention'],
+  ['Challenge Gary: +20 Gold, +15 Pressure','garyChoice','challenge'],
+  ['Blame Badam: +10 Badam Chaos, -15 Pressure','garyChoice','badam']]);
+ $('game').classList.add('training-event');formatDialogueScene();addCharacterSymbol('gary');
+}
+function garyChoice(choice){
+ if(!s.garyInspectionActive||!['detention','challenge','badam'].includes(choice))return;
+ let result='';
+ if(choice==='detention'){const paid=Math.min(15,s.gold);s.gold-=paid;s.trainingPressure=Math.max(0,s.trainingPressure-25);result='You accept detention. Gold -'+paid+'; Training Pressure -25. Gary remembers your cooperation.';}
+ if(choice==='challenge'){s.gold+=20;s.trainingPressure=Math.min(100,s.trainingPressure+15);result='You challenge Gary. Gold +20; Training Pressure +15. Gary remembers your defiance.';}
+ if(choice==='badam'){s.badam+=10;s.trainingPressure=Math.max(0,s.trainingPressure-15);result='You blame Badam. Badam Chaos +10; Training Pressure -15. Gary remembers your accusation.';}
+ s.garyInspectionDone=true;s.garyInspectionActive=false;s.garyInspectionDecision=choice;
+ if(checkForcedEnding())return;
+ show('CONSEQUENCE RESOLVED',result,[['Return to Training','training'],['Return to Hub','hub']]);
+}
+
+function teacherEvent(){
+   s.teacherEventActive=true;
+   show('LIVE EVENT: Teacher Duplication','The training room lights flicker. A second Teacher steps out of the mirror.\n\nTEACHER: Why are you still training?\nDUPLICATE TEACHER: Why are there two of me?\n\nTraining pauses until you resolve the encounter.',[
+    ['Explain the Paradox (20 Logic): +15 Gold, -15 Pressure','teacherChoice','explain',s.logic<20],
+    ['Confront the Duplicate: +25 Gold, +10 Confusion, -10 Pressure','teacherChoice','fight'],
+    ['Escape: +10 Confusion, -20 Pressure','teacherChoice','escape']]);
+   $('game').classList.add('training-event');formatDialogueScene();addCharacterSymbol('teacher');addCharacterSymbol('duplicate');
+  }
+  function teacherChoice(choice){
+   if(!s.teacherEventActive)return;
+   let result='';
+   if(choice==='explain'){if(s.logic<20)return teacherEvent();s.logic-=20;s.gold+=15;s.trainingPressure=Math.max(0,s.trainingPressure-15);result='You explain the paradox. Both Teachers agree to disagree. Gold +15; Logic -20.';}
+   else if(choice==='fight'){s.gold+=25;s.teacher+=10;s.trainingPressure=Math.max(0,s.trainingPressure-10);result='You confront the duplicate. It vanishes, leaving 25 Gold. Teacher Confusion +10.';}
+   else if(choice==='escape'){s.teacher+=10;s.trainingPressure=Math.max(0,s.trainingPressure-20);result='You escape before detention. Teacher Confusion +10.';}
+   else return;
+   s.teacherEventDone=true;s.teacherEventActive=false;s.teacherDecision=choice;
+   if(checkForcedEnding())return;
+   show('CONSEQUENCE RESOLVED',result+'\n\nThe Teacher remembers how you responded.',[['Return to Training','training'],['Return to Hub','hub']]);
+  }
+  
+function consequenceEvent(){
+ const type=s.activeConsequence;if(!type)return training();
+ if(type==='carol'){
+  show('LIVE EVENT: Chicken Bake Inflation','The Shop doors burst open. Lunch Lady Carol storms into Training.\n\nCAROL: You have been hoarding Chicken Bakes! Do you know what that does to the economy?\n\nYour response changes supplies and prices.',[
+   ['Donate 10 Chicken Bakes: -20 Pressure','consequenceChoice','donate',s.chicken<10],
+   ['Refuse: Keep supplies; First Aid Kit prices +4 Gold for 3 purchases','consequenceChoice','refuse'],
+   ['Negotiate: Spend 15 Logic; -10 Pressure','consequenceChoice','negotiate',s.logic<15]]);
+ }else if(type==='mirror'){
+  show('LIVE EVENT: The Mewing Incident','Your reflection turns around before you do. Mirror Natalija steps out.\n\nMIRROR NATALIJA: You are becoming predictable.\n\nChoose whether to challenge the reflection or back away.',[
+   ['Challenge Reflection: +15 Gold, +10 Mirror Suspicion, -10 Pressure','consequenceChoice','challenge'],
+   ['Stop Training: -25 Pressure','consequenceChoice','stop'],
+   ['Continue Mewing: +10 Mewing, +20 Mirror Suspicion, +5 Pressure','consequenceChoice','continue']]);
+ }
+ $('game').classList.add('training-event');formatDialogueScene();if(type==='carol')addCharacterSymbol('carol');else if(type==='mirror')addCharacterSymbol('mirror');
+}
+function consequenceChoice(choice){
+ const type=s.activeConsequence;if(!type)return;let result='';
+ if(type==='carol'){
+  if(choice==='donate'){if(s.chicken<10)return consequenceEvent();s.chicken-=10;s.trainingPressure=Math.max(0,s.trainingPressure-20);result='Carol accepts the donation. Chicken Bakes -10; Pressure -20.';}
+  else if(choice==='refuse'){s.carolPriceSurcharge=3;result='Carol raises First Aid Kit prices by 4 Gold for your next three kit purchases.';}
+  else if(choice==='negotiate'){if(s.logic<15)return consequenceEvent();s.logic-=15;s.trainingPressure=Math.max(0,s.trainingPressure-10);result='Carol accepts your argument. Logic -15; Pressure -10.';}
+  else return;s.chickenEventDone=true;
+ }else if(type==='mirror'){
+  if(choice==='challenge'){s.gold+=15;s.mirrorSuspicion+=10;s.trainingPressure=Math.max(0,s.trainingPressure-10);result='Your reflection yields. Gold +15; Mirror Suspicion +10; Pressure -10.';}
+  else if(choice==='stop'){s.trainingPressure=Math.max(0,s.trainingPressure-25);result='You stop training. Pressure -25.';}
+  else if(choice==='continue'){s.mewing+=10;s.mirrorSuspicion+=20;s.trainingPressure=Math.min(100,s.trainingPressure+5);result='You keep mewing. Mewing +10; Mirror Suspicion +20; Pressure +5.';}
+  else return;s.mewEventDone=true;
+ }else return;
+ s.activeConsequence=null;
+ if(checkForcedEnding())return;
+ show('CONSEQUENCE RESOLVED',result+'\n\nThe world remembers this decision.',[['Return to Training','training'],['Return to Hub','hub']]);
+}
+function stage(){if(s.stage>=stages.length)return show('All Bosses Defeated','The final door is open. Return to training or use the Escape Hatch.',[['Escape Hatch','escape'],['Back','hub']]);const a=stages[s.stage];show('Stage '+(s.stage+1)+': '+a.name,'Boss: '+a.boss+'. Defeat the boss to earn '+a.reward+' gold and unlock the next area.',[['Fight '+a.boss,'fight'],['Back','hub']]);}
+const bossPatterns=[
+[{name:'Pop Quiz',damage:10,type:'logic'},{name:'Detention Slam',damage:18,type:'heavy'},{name:'Attendance Check',damage:9,type:'normal'}],
+[{name:'Mystery Meat',damage:12,type:'normal'},{name:'Food Fight',damage:20,type:'heavy'},{name:'Lunch Queue',damage:10,type:'logic'}],
+[{name:'Footnote Barrage',damage:15,type:'normal'},{name:'Information Overload',damage:23,type:'heavy'},{name:'Recursive Citation',damage:12,type:'logic'}],
+[{name:'Reflected Stare',damage:17,type:'normal'},{name:'Mirror Shatter',damage:29,type:'heavy'},{name:'Identity Theft',damage:15,type:'logic'}],
+[{name:'Mandatory Forms',damage:20,type:'normal'},{name:'Exam Week',damage:34,type:'heavy'},{name:'Unexpected Assembly',damage:18,type:'logic'},{name:'Surprise Inspection',damage:25,type:'normal'},{name:'Emergency Timetable',damage:27,type:'heavy'}]
+];
+function nextMove(){
+ if(s.stage!==4)return bossPatterns[s.stage][s.boss.turn%3];
+ if(!Number.isInteger(s.boss.nextIndex)){
+   const pool=bossPatterns[4].map((_,i)=>i).filter(i=>i!==s.boss.previousIndex);
+   s.boss.nextIndex=pool[Math.floor(Math.random()*pool.length)];
+ }
+ return bossPatterns[4][s.boss.nextIndex];
+}
+function fight(){const a=stages[s.stage];if(!a)return hub();s.boss={name:a.boss,hp:a.hp,max:a.hp,turn:0,lastAttack:'',repeat:0,guard:0};battle();}
+function battle(){if(checkForcedEnding())return;if(!s.boss)return stage();const b=s.boss,m=nextMove();show('Boss: '+b.name,'Boss HP: '+b.hp+'/'+b.max+' | Your HP: '+s.hp+'/'+s.maxHp+'\n\nNEXT ATTACK: '+m.name+' ('+m.type+', base '+m.damage+' damage). Guard reduces damage by 70%; Dodge avoids heavy attacks. Gary chooses randomly from five attacks without repeating the previous move. Repeating your attack reduces its damage.',[['Paradox Question','attack','question'],['Chicken Bake Strike','attack','chicken',s.chicken<1],['Mewing Stare','attack','mew'],['Guard','defend','guard'],['Dodge','defend','dodge'],['Use First Aid Kit','heal',undefined,!(s.inventory['First Aid Kit']>0)],['Use Homework Pass','pass',undefined,!(s.inventory.pass>0)],['Retreat','retreat']]);const root=$('game');const bossIcons={'Teacher':'teacher','Lunch Lady Carol':'carol','The Encyclopaedia':'encyclopaedia','Mirror Natalija':'mirror','Principal Gary':'gary'};if(bossIcons[b.name])addCharacterSymbol(bossIcons[b.name],root);if(b.name==='Principal Gary'&&s.garyInspectionDecision){const line=document.createElement('p');line.textContent=({detention:'Gary: At least you understand school rules.',challenge:'Gary: I have been looking forward to this disciplinary hearing.',badam:'Gary: Your testimony about Badam was interesting.'})[s.garyInspectionDecision];root.insertBefore(line,root.querySelector('.actions'));}const meters=document.createElement('div');meters.className='combat-meter';for(const [label,value,max] of [['Your HP',s.hp,s.maxHp],['Boss HP',b.hp,b.max]]){const caption=document.createElement('label');caption.textContent=label+': '+value+' / '+max;const bar=document.createElement('progress');bar.max=max;bar.value=value;bar.setAttribute('aria-label',label);meters.append(caption,bar);}const hint=document.createElement('p');hint.className='combat-hint';hint.textContent='Tip: read the NEXT ATTACK warning before choosing Guard, Dodge or a healing item.';root.append(meters,hint);}
+function attack(type){if(!s.boss)return;if(type==='chicken'&&s.chicken<1)return battle();let damage=type==='chicken'?40:type==='mew'?25+Math.min(15,Math.floor(s.mewing/10)):30;if(type==='chicken')s.chicken--;if(s.boss.lastAttack===type){s.boss.repeat++;damage=Math.max(8,damage-8*s.boss.repeat);log('The boss predicts your repeated '+type+' attack.');}else{s.boss.repeat=0;}s.boss.lastAttack=type;s.boss.hp=Math.max(0,s.boss.hp-damage);floatingDamage(damage,'boss');s.teacher+=3;log('You dealt '+damage+' paradox damage.');if(s.boss.hp===0)return win();counter('none');}
+function defend(mode){if(!s.boss)return;counter(mode);}
+function counter(mode){if(!s.boss)return;const m=nextMove();if(s.stage===4){s.boss.previousIndex=s.boss.nextIndex;s.boss.nextIndex=null;}let damage=m.damage;if(mode==='guard')damage=Math.ceil(damage*.3);if(mode==='dodge')damage=m.type==='heavy'?0:Math.ceil(damage*.75);if(mode==='pass')damage=0;if(mode==='heal')damage=Math.ceil(damage*.5);s.hp=Math.max(0,s.hp-damage);floatingDamage(damage,'player');if(m.type==='logic'&&mode!=='pass'&&mode!=='dodge')s.logic=Math.max(0,s.logic-3);log(s.boss.name+' uses '+m.name+'. You take '+damage+' damage.');s.boss.turn++;if(s.hp===0){const bossName=s.boss.name;s.hp=s.maxHp;s.boss=null;log('You fainted. The boss awaits a rematch.');return resultPanel('defeat','Defeated by '+bossName,'The paradox wins this round. Your HP has been restored, and your stage progress is safe. Stock up on First Aid Kits, watch the attack warnings, and try again.',['HP restored: '+s.hp+'/'+s.maxHp,'Stage progress saved'],[['Retry Boss','stage'],['Visit Shop','shop'],['Return to Hub','hub']]);}battle();}
+function heal(){if(!s.boss||!(s.inventory['First Aid Kit']>0))return;s.inventory['First Aid Kit']--;s.hp=Math.min(s.maxHp,s.hp+40);log('First Aid Kit restores 40 HP; you brace for the next attack.');counter('heal');}
+function pass(){if(!s.boss||!(s.inventory.pass>0))return;s.inventory.pass--;log('Homework Pass blocks the next attack.');counter('pass');}
+function retreat(){s.boss=null;hub();}
+function resultPanel(kind,heading,message,facts,buttons){
+ show(kind==='defeat'?'Battle Defeat':kind==='victory'?'Battle Victory':'Ending Complete','',[]);
+ const root=$('game'),panel=document.createElement('section');panel.className='result-panel '+kind;
+ const badge=document.createElement('div');badge.className='result-badge';badge.textContent=kind==='victory'?'STAGE CLEARED':kind==='defeat'?'TRY AGAIN':'PARADOX RESOLVED';
+ const title=document.createElement('h3');title.textContent=heading;const text=document.createElement('p');text.textContent=message;panel.append(badge,title,text);
+ const factsBox=document.createElement('div');factsBox.className='result-facts';for(const fact of facts){const chip=document.createElement('span');chip.textContent=fact;factsBox.append(chip);}panel.append(factsBox);
+ const actions=document.createElement('div');actions.className='actions';for(const [label,action] of buttons){const b=document.createElement('button');b.textContent=label;b.dataset.action=action;actions.append(b);}panel.append(actions);root.append(panel);
+}
+function win(){const a=stages[s.stage];s.gold+=a.reward;s.cleared.push(a.boss);achieve(a.boss+' Defeated');s.stage++;s.hp=s.maxHp;s.boss=null;log('Victory! Earned '+a.reward+' gold.');if(s.stage===stages.length)achieve('All Bosses Defeated');resultPanel('victory',a.boss+' defeated','You survived another educational experience. Your HP has been restored. '+(s.stage<stages.length?'The next stage is now unlocked.':'All five bosses are defeated. The True Ending awaits your puzzle seals.'),['Gold earned: +'+a.reward,'Stages cleared: '+s.stage+'/5','HP restored: '+s.hp+'/'+s.maxHp],[['Continue Adventure','stage'],['Return to Hub','hub']]);}
+const puzzleDefs=[
+['mirror','Mirror Logic','A mirror says: "I am not Natalija." If the mirror always lies, which statement is true?',['The mirror is Natalija','The mirror is a chicken bake','Nobody exists'],0,1],
+['score','Scoreboard Audit','Natalija beats Natalija. How many Natalijas are guaranteed to have won?',['Zero','At least one','Exactly two'],1,2],
+['library','Ian\'s Index','Ian reads Book Two before Book One. Which book did he read first?',['Book One','Book Two','Neither'],1,2],
+['leon','Leon\'s Trust Test','Leon says one door leads out and one loops forever. What should you ask a guard who may lie?',['Which door would the other guard recommend?','Are you Natalija?','Do you like chicken bakes?'],0,3],
+['chaos','Badam\'s Equation','If every Badam is Adam, but not every Adam is Badam, which is guaranteed?',['Every Adam is Badam','At least one Badam is Adam','No Adam exists'],1,3],
+['final','Principal\'s Final Exam','The escape hatch says: "Only those who refuse the obvious answer may leave." What should you do?',['Declare yourself the winner','Ask who wrote the rule','Break the hatch'],1,5]
+];
+function puzzles(){show('Paradox Puzzle Chamber','Solve logic puzzles to earn seals. Wrong answers cost 5 logic, but you can retry. Boss progress unlocks later puzzles.',[...puzzleDefs.map(p=>[p[1]+(s.puzzles?.[p[0]]?' [SOLVED]':'')+' (stage '+p[5]+')','puzzle',p[0],s.stage<p[5]]),['Back','hub']]);}
+function puzzle(id){const p=puzzleDefs.find(x=>x[0]===id);if(!p||s.stage<p[5])return puzzles();show(p[1],p[2],[...p[3].map((answer,i)=>[answer,'answer',id+':'+i]),['Back','puzzles']]);}
+function answer(value){const [id,raw]=value.split(':');const p=puzzleDefs.find(x=>x[0]===id);if(!p||s.stage<p[5])return puzzles();s.puzzles ||= {};s.attempts ||= {};if(Number(raw)===p[4]){s.puzzles[id]=true;achieve('Puzzle: '+p[1]);log('Puzzle solved: '+p[1]);}else{s.logic=Math.max(0,s.logic-5);s.attempts[id]=(s.attempts[id]||0)+1;log('Incorrect answer. -5 logic. Try again.');}puzzles();}
+const seals=(...ids)=>ids.every(id=>s.puzzles&&s.puzzles[id]);
+const endings=[
+['True Ending',s=>s.stage===5&&seals('final','mirror','score','library','leon','chaos'),'The scoreboard finally reads Natalija: 1, Everyone Else: 0. Reality is stable for 14 seconds.'],
+['The Council',s=>s.leon>=25&&s.ian>=25&&s.mewing>=50&&seals('library','leon'),'Leon explains, Ian reads, and Natalija mews. The paradox apologises.'],
+['Leon Prime',s=>s.leon>=25&&s.mewing>=50&&seals('leon'),'Leon and Natalija defeat reality through trust and jawline discipline.'],
+['Paradox Summit',s=>s.badam>=15&&s.leon>=15&&s.ian>=15&&seals('chaos','library'),'Leon explains reality, Ian reads it, Badam breaks it.'],
+['Everyone Is Natalija',s=>s.teacher>=130&&s.logic<=10&&s.sanity<=10&&s.chicken>=30&&seals('mirror','score'),'Even the menu becomes Natalija.'],
+['Potato Copilot',s=>s.gold>=40&&s.logic<=5&&s.chicken>=15&&seals('chaos'),'Copilot becomes a potato. The potato becomes principal.'],
+['Badam Victory',s=>s.badam>=30&&seals('chaos'),'Badam wins through chaos and a suspicious moustache.'],
+['Reading Ian Ending',s=>s.ian>=30&&seals('library'),'Ian finishes his book. The last line says Natalija wins.'],
+['Leon Ending',s=>s.leon>=25&&seals('leon'),'Leon explains everything in fourteen dimensions. Nobody understands.'],
+['Ultimate Mewing',s=>s.mewing>=70&&seals('mirror'),'Your jawline transcends reality.'],
+['Chicken Singularity',s=>s.chicken>=40&&seals('score'),'The universe becomes one giant chicken bake.'],
+['Homework Eternity',s=>s.teacher>=150&&seals('score'),'Homework lasts forever, even on weekends.'],
+['Logic Collapse',s=>s.logic<=0&&seals('mirror'),'Two plus two equals Tuesday.'],
+['Natalija Ascension',s=>s.sanity<=0&&seals('mirror'),'You become pure paradox.'],
+['42 Ending',s=>s.logic===42&&s.sanity===42&&seals('library'),'You discover the answer and forget the question.'],
+['Escape Ending',s=>true,'You escape, but the Natalijaverse escapes with you.']];
+
+const forcedEndingNames=['Reality Collapse','Infinite Detention','Mewing Singularity'];
+function checkForcedEnding(){
+ if(s.ending)return false;
+ const name=s.trainingPressure>=100?'Reality Collapse':s.teacher>=200?'Infinite Detention':s.mewing>=150?'Mewing Singularity':null;
+ if(!name)return false;
+ s.activeConsequence=null;s.teacherEventActive=false;s.ending=name;achieve(name);endingScreen();return true;
+}
+function forcedWarning(){
+ if(s.trainingPressure>=80)return 'WARNING: Reality Stability is '+(100-s.trainingPressure)+'%. At 0%, Reality Collapse ends the run.';
+ if(s.teacher>=170)return 'WARNING: Teacher Confusion is '+s.teacher+'. At 200, Infinite Detention ends the run.';
+ if(s.mewing>=120)return 'WARNING: Mewing is '+s.mewing+'. At 150, Mewing Singularity ends the run.';
+ return 'Forced endings: Pressure 100, Teacher Confusion 200, or Mewing 150. Watch your stats.';
+}
+function escape(){const options=endings.filter(x=>!forcedEndingNames.includes(x[0])&&x[1](s));show('Escape Hatch','Endings now require progression and puzzle seals. Visit Paradox Puzzles in the hub to unlock more. The normal Escape Ending remains available.',[...options.map(x=>[x[0],'end',x[0]]),['Back','training']]);}
+function end(name){const e=endings.find(x=>x[0]===name&&x[1](s));if(!e)return escape();s.ending=name;achieve(name);endingScreen();}
+function endingScreen(){const e=endings.find(x=>x[0]===s.ending);resultPanel('ending',s.ending,e?e[2]:'The paradox continues.',['Achievements earned: '+s.ach.length,'Bosses defeated: '+s.stage+'/5'],[['Download Save','save'],['New Game','restart']]);}
+const achievementCatalog=[
+['Identity Confirmed','Exploration','Choose Natalija in the mirror.',()=>s.ach.includes('Identity Confirmed')?1:0,1],
+['First Purchase','Shop','Buy any shop item.',()=>s.ach.includes('First Purchase')?1:0,1],
+['Perfect Balance','Secrets','Set both logic and sanity to 42.',()=>s.ach.includes('Perfect Balance')?1:0,1],
+['Mew Master','Training','Reach 25 mewing.',()=>s.mewing,25],
+['Original Natalija Encounter','Secrets','Meet Original Natalija during a rare event.',()=>s.originalSeen?1:0,1],
+...['leon','ian','adam','badam'].map(n=>[n+' Regular','NPCs','Talk to '+n+' until your relationship reaches 10.',()=>s[n],10]),
+...stages.map((a,i)=>[a.boss+' Defeated','Bosses','Defeat '+a.boss+'.',()=>s.cleared.includes(a.boss)?1:0,1]),
+['All Bosses Defeated','Bosses','Defeat all five bosses.',()=>s.stage,5],
+...puzzleDefs.map(p=>['Puzzle: '+p[1],'Secrets','Solve '+p[1]+'.',()=>s.puzzles?.[p[0]]?1:0,1]),
+...endings.map(e=>[e[0],'Endings','Unlock and select the '+e[0]+'.',()=>s.ach.includes(e[0])?1:0,1])
+];
+let achievementFilter='All', achievementSort='default';
+function achievements(){
+ const earned=achievementCatalog.filter(a=>s.ach.includes(a[0])).length;
+ show('Achievement Gallery','Track your progress, discover unlock requirements, and filter by category.',[['Back to Hub','hub']]);
+ const root=$('game'),summary=document.createElement('div');summary.className='achievement-summary';
+ const percent=Math.round(100*earned/achievementCatalog.length);
+ for(const text of [earned+' / '+achievementCatalog.length+' unlocked',percent+'% complete',s.stage+' / 5 bosses defeated']){const box=document.createElement('div');box.textContent=text;summary.append(box);}root.append(summary);
+ const tools=document.createElement('div');tools.className='achievement-tools';
+ const filterLabel=document.createElement('label');filterLabel.textContent='Category: ';
+ const filter=document.createElement('select');
+ for(const category of ['All','Exploration','Shop','Training','NPCs','Bosses','Secrets','Endings']){const opt=document.createElement('option');opt.value=category;opt.textContent=category;filter.append(opt);}filter.value=achievementFilter;filter.addEventListener('change',()=>{achievementFilter=filter.value;achievements();});filterLabel.append(filter);tools.append(filterLabel);
+ const sortLabel=document.createElement('label');sortLabel.textContent='Show: ';
+ const sort=document.createElement('select');for(const [value,label] of [['default','All'],['unlocked','Unlocked only'],['locked','Locked only']]){const opt=document.createElement('option');opt.value=value;opt.textContent=label;sort.append(opt);}sort.value=achievementSort;sort.addEventListener('change',()=>{achievementSort=sort.value;achievements();});sortLabel.append(sort);tools.append(sortLabel);root.append(tools);
+ const grid=document.createElement('div');grid.className='achievement-grid';
+ for(const [name,category,hint,get,target] of achievementCatalog){const unlocked=s.ach.includes(name);if(achievementFilter!=='All'&&category!==achievementFilter)continue;if(achievementSort==='unlocked'&&!unlocked||achievementSort==='locked'&&unlocked)continue;
+ const card=document.createElement('article');card.className='achievement-card'+(unlocked?'':' locked');const title=document.createElement('strong');title.textContent=name;card.append(title);
+ const status=document.createElement('div');status.className='status';status.textContent=category+' | '+(unlocked?'UNLOCKED':'LOCKED');card.append(status);
+ const desc=document.createElement('small');desc.textContent=hint;card.append(desc);
+ const progress=document.createElement('progress');progress.max=target;progress.value=unlocked?target:Math.max(0,Math.min(target,Number(get())||0));progress.setAttribute('aria-label',name+' progress');card.append(progress);
+ const detail=document.createElement('small');detail.textContent=(unlocked?target:progress.value)+' / '+target;card.append(detail);grid.append(card);
+ }if(!grid.childElementCount){const empty=document.createElement('p');empty.textContent='No achievements match this filter.';grid.append(empty);}root.append(grid);
+}
+function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function save(){download('Natalijaverse_Save.json',JSON.stringify(s,null,2),'application/json');notice('Save downloaded.');}
+function sheet(){download('Natalijaverse_Character.txt',Object.entries(s).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n'),'text/plain');notice('Character sheet downloaded.');}
+function importSave(){ $('file').click();}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||!Number.isInteger(obj.stage)||obj.stage<0||obj.stage>5||!Array.isArray(obj.ach)||!Array.isArray(obj.cleared)||typeof obj.inventory!=='object')throw Error('Invalid save');const next=defaults();for(const k of Object.keys(next)){if(typeof next[k]==='number'){if(Number.isFinite(obj[k]))next[k]=obj[k];}else if(k==='ach'||k==='cleared'){next[k]=obj[k].filter(x=>typeof x==='string').slice(0,100);}else if(k==='puzzles'||k==='attempts'){next[k]=obj[k]&&typeof obj[k]==='object'&&!Array.isArray(obj[k])?obj[k]:{};}else if(k==='inventory'){next[k]=Object.fromEntries(Object.entries(obj[k]||{}).filter(([a,b])=>typeof a==='string'&&Number.isInteger(b)&&b>=0).slice(0,100));}else if(k==='ending'){next[k]=endings.some(x=>x[0]===obj[k])?obj[k]:null;}else if(k==='boss'){next[k]=null;}else if(k==='originalSeen'||k==='teacherEventDone'||k==='teacherEventActive'){next[k]=!!obj[k];}else if(k==='trainingLast'){next[k]=typeof obj[k]==='string'?obj[k]:'';}else if(k==='teacherDecision'){next[k]=['explain','fight','escape'].includes(obj[k])?obj[k]:null;}else if(k==='activeConsequence'){next[k]=['carol','mirror'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDecision'){next[k]=['detention','challenge','badam'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDone'||k==='garyInspectionActive'){next[k]=!!obj[k];}else if(k==='chickenEventDone'||k==='mewEventDone'){next[k]=!!obj[k];}}s=next;clamp();log('Save imported.');notice('Save loaded.');s.ending?endingScreen():hub();}catch(err){notice('Could not import: invalid save file.');}e.target.value='';});
+function restart(){if(!confirm('Start a new game and overwrite your current browser save?'))return;s=defaults();messages=[];$('log').replaceChildren();notice('New game started.');hub();}
+
+const TUTORIAL_KEY='natalijaverse_v4_tutorial_done';
+let tutorialStep=0,practiceHP=100,practiceEnemy=100,tutorialKit=false;
+function tutorial(){tutorialStep=0;practiceHP=100;practiceEnemy=100;tutorialKit=false;tutorialScreen();}
+function tutorialScreen(){
+ const steps=[
+ ['Welcome to the Natalijaverse','You are Natalija. Your mission: defeat five bosses, solve six paradox puzzles, and unlock the True Ending. Your first real boss is the Teacher. Secret endings are optional.',[['Meet Leon','tutorialAction','next'],['Skip tutorial','tutorialAction','skip']]],
+ ['Meet Leon','LEON: Before you press every button in existence, let me explain the Hub.\n\nLEON: Next Stage fights the next boss. Shop buys supplies.\n\nLEON: Paradox Puzzles unlock endings. NPC Hub builds relationships. Training earns resources.',[['Open the Shop lesson','tutorialAction','next']]],
+ ['Chicken Bake Shop','LEON: Welcome to the Chicken Bake Shop. Your Gold buys supplies before a battle.\nLEON: First Aid Kits restore up to 40 HP. Chicken Bakes power a stronger attack.\nLEON: Homework Pass blocks one enemy hit. Try collecting this FREE practice kit. It will not change your real inventory.',[['Collect practice First Aid Kit','tutorialAction','kit']]],
+ ['Your Stats','LEON: Let us check your stats before we fight. HP is your health; Gold buys supplies.\nLEON: Logic and Sanity influence puzzles and endings. Mewing strengthens Mewing Stare.\nLEON: Teacher Confusion affects special endings. This practice will not change your real HP.',[['Begin practice battle','tutorialAction','next']]],
+ ['Practice: Attack','Practice Teacher HP: '+practiceEnemy+'/100. Use Paradox Question to deal 30 damage. A boss attacks after your turn.',[['Paradox Question (30 damage)','tutorialAction','strike']]],
+ ['Practice: Dodge','The Teacher prepares Detention Slam, a HEAVY attack. Dodge completely avoids heavy attacks. Guard reduces other damage by 70%.',[['Dodge Detention Slam','tutorialAction','dodge']]],
+ ['Practice: Heal','Practice HP: '+practiceHP+'/100. The training room simulates damage so you can learn to heal. First Aid Kits restore up to 40 HP, and using one takes a turn.',[['Use practice First Aid Kit','tutorialAction','heal']]],
+ ['Practice: Finish the Fight','Practice Teacher HP: '+practiceEnemy+'/100. Use a Chicken Bake Strike to finish this demonstration. In real battles it consumes one Chicken Bake.',[['Chicken Bake Strike','tutorialAction','finish']]],
+ ['Paradox Puzzles','Six puzzles unlock as you defeat bosses. Wrong answers cost 5 Logic, but you can retry. Solving all six and defeating all five bosses unlocks the True Ending.',[['Return to Hub','tutorialAction','complete']]]
+ ];
+ const [title,text,buttons]=steps[tutorialStep]||steps[0];show('Tutorial '+(tutorialStep+1)+'/9: '+title,text,buttons);if(tutorialStep>=1){formatDialogueScene();addCharacterSymbol(tutorialStep<=3||tutorialStep===8?'leon':'teacher');}
+ const game=$('game');game.classList.add('tutorial-transition');const heading=game.querySelector('h2');if(heading){const progress=document.createElement('div');progress.className='tutorial-progress';progress.setAttribute('aria-label','Tutorial progress');progress.textContent='LESSON '+(tutorialStep+1)+' OF 9';const bar=document.createElement('progress');bar.max=9;bar.value=tutorialStep+1;progress.append(bar);heading.after(progress);}
+ if(tutorialStep===2){const cards=document.createElement('section');cards.className='tutorial-shop-cards';cards.setAttribute('aria-label','Practice shop items');for(const [name,detail] of [['First Aid Kit','Restores up to 40 HP'],['Chicken Bake','Powers a special attack'],['Homework Pass','Blocks one enemy hit']]){const card=document.createElement('article');const label=document.createElement('strong');label.textContent=name;const info=document.createElement('small');info.textContent=detail;card.append(label,info);cards.append(card);}const panel=game.querySelector('.dialogue-scene');if(panel)panel.after(cards);}
+ 
+}
+function tutorialAction(action){
+ if(action==='skip'){try{localStorage.setItem(TUTORIAL_KEY,'yes');}catch(e){}return hub();}
+ if(action==='complete'){try{localStorage.setItem(TUTORIAL_KEY,'yes');}catch(e){}achieve('Tutorial Survivor');log('Tutorial complete. First real objective: defeat the Teacher.');return hub();}
+ if(action==='kit'&&tutorialStep===2){tutorialKit=true;tutorialStep++;return tutorialScreen();}
+ if(action==='strike'&&tutorialStep===4){practiceEnemy-=30;tutorialStep++;return tutorialScreen();}
+ if(action==='dodge'&&tutorialStep===5){practiceHP=50;tutorialStep++;return tutorialScreen();}
+ if(action==='heal'&&tutorialStep===6&&tutorialKit){practiceHP=Math.min(100,practiceHP+40);tutorialKit=false;practiceEnemy=40;tutorialStep++;return tutorialScreen();}
+ if(action==='finish'&&tutorialStep===7){practiceEnemy=0;tutorialStep++;return tutorialScreen();}
+ if(action==='next'&&[0,1,3].includes(tutorialStep)){tutorialStep++;return tutorialScreen();}
+}
+function help(){show('Help and Controls','GOAL: Defeat five bosses and solve six puzzles. NAVIGATION: Hub > Continue Main Quest for your next boss. SHOP: Buy First Aid Kits (40 HP) before fights. COMBAT: Attack to deal damage; Guard reduces incoming damage by 70%; Dodge avoids heavy attacks; Homework Pass blocks a hit. PUZZLES: Solve them for secret endings. ENDINGS: Training and Endings > Escape Hatch. Your existing game progress is saved automatically. WARNING: Training Pressure 100, Teacher Confusion 200, or Mewing 150 automatically triggers a forced ending.',[['Replay Tutorial','tutorial'],['Return to Hub','hub']]);}
+
+const actions={tutorial,tutorialAction,teacherChoice,consequenceChoice,garyChoice,help,defend,puzzles,puzzle,answer,hub,mirror,identity,npcs,npc,talk,give,borrow,debate,fund,shop,shopTalk,buy,inventory,training,train,stage,fight,attack,heal,pass,retreat,escape,end,achievements,save,sheet,import:importSave,restart};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;const fn=actions[b.dataset.action];if(fn)fn(b.dataset.arg);});
+try{const raw=localStorage.getItem(KEY);if(raw){const old=JSON.parse(raw);if(old&&Number.isInteger(old.stage)&&old.stage>=0&&old.stage<=5&&Array.isArray(old.ach)){s={...defaults(),...old,boss:null,puzzles:old.puzzles||{},attempts:old.attempts||{}};}}}catch(e){notice('Previous save was invalid; starting fresh.');s=defaults();}
+clamp();if(checkForcedEnding()){}else if(s.ending)endingScreen();else {let seen=false;try{seen=localStorage.getItem(TUTORIAL_KEY)==='yes';}catch(e){}if(s.garyInspectionActive)garyInspection();else if(s.activeConsequence)consequenceEvent();else if(s.teacherEventActive)teacherEvent();else if(seen)hub();else tutorial();}
+</script>
+<script>
+// Downloads this standalone HTML game, not the player's private save or passcode.
+(function(){
+ const b=document.getElementById('download-game');
+ if(!b)return;
+ b.addEventListener('click',function(){
+  const copy=document.documentElement.cloneNode(true);
+  const content='<!doctype html>\n'+copy.outerHTML;
+  const blob=new Blob([content],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='Natalijaverse_Ultimate_Deluxe_v5.0.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+ });
+})();
+</script>
+</body></html>
