@@ -8,9 +8,8 @@ Natalijaverse Ultimate Deluxe is a single-file, browser-based paradox RPG about 
 
 ## Play
 
-**[Play Natalijaverse online](https://YOUR-USERNAME.github.io/natalijaverse/)**
+**[Play Natalijaverse online](https://JacobsAaronSterns.github.io/natalijaverse/)**
 
-Replace `YOUR-USERNAME` with the GitHub account hosting the game after enabling GitHub Pages.
 
 Prefer to play offline? Download `index.html` from this repository and open it in a modern browser. The game also includes a **Download Game v5.0 (HTML)** button.
 
@@ -27,7 +26,7 @@ Prefer to play offline? Download `index.html` from this repository and open it i
 
 ## Getting started
 
-1. Open the [online game](https://YOUR-USERNAME.github.io/natalijaverse/) or launch `index.html` locally.
+1. Open the [online game](https://JacobsAaronSterns.github.io/natalijaverse/) or launch `index.html` locally.
 2. Follow Leon's tutorial to learn navigation, supplies, and combat.
 3. Explore the Hub, talk to NPCs, and prepare for boss encounters.
 4. Solve puzzles, manage resources, and see which ending you reach.
@@ -48,7 +47,7 @@ Use **Download Save** to export your progress as JSON. Keep that file private if
 2. Open **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**.
 4. Select `main` and `/(root)`, then **Save**.
-5. When deployment completes, visit `https://YOUR-USERNAME.github.io/natalijaverse/`.
+5. When deployment completes, visit `https://JacobsAaronSterns.github.io/natalijaverse/`.
 
 Only publish the game files. **Never upload passwords, personal files, or private save exports.**
 
