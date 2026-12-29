@@ -77,14 +77,108 @@
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
 .dialogue-line[data-speaker='shopkeeper'],.dialogue-line.shopkeeper{border-color:#f2c879!important;background:#383020!important}
-</style></head><body><main><h1>Natalijaverse Ultimate Deluxe <small style='font-size:.45em'>v5.0 Release Candidate</small></h1><small>Single-file paradox RPG. No emojis. Your choices, not luck, determine the endings.</small><section><div id="stats" class="stats"></div><p id="notice" aria-live="polite"></p><div class="actions"><button data-action="hub">Hub</button><button data-action="tutorial">Tutorial</button><button data-action="help">Help</button><button data-action="shop">Shop</button><button type="button" id="download-game" style="background:#176a51;color:white;font-weight:700">Download Game v5.0 (HTML)</button><button data-action="save">Download Save</button><button data-action="sheet">Download Character Sheet</button><button data-action="import">Import Save</button><button data-action="restart">New Game</button></div><input type="file" id="file" accept=".json,application/json" hidden></section><section id="game" aria-live="polite"></section><section><h3>Event Log</h3><div id="log"></div></section></main><div id="achievement-toasts" role="status" aria-live="polite" aria-atomic="false"></div><script>
+
+/* School exploration uses the same card hierarchy as the main Hub. */
+.school-head{padding:18px 20px;border:1px solid #a4d9ba66;border-radius:16px;background:linear-gradient(135deg,#15382f,#232e46);margin:12px 0 20px}
+.school-head .eyebrow{color:#e9ca84;font-size:.76rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.school-head h2{margin:8px 0;color:#f6e4af}.school-head p{line-height:1.6;color:#dce9e3}
+.school-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:14px 0 22px}
+.school-card{background:linear-gradient(150deg,#1c3440,#1b283b);border:1px solid #82bda477;border-radius:15px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 22px #0003}
+.school-card h3{margin:0;color:#f4d993}.school-card p{margin:0;color:#d6e3df;line-height:1.5;flex:1}.school-card .badge{color:#b9f2d2;font-size:.76rem;font-weight:800;letter-spacing:.06em}
+.school-card button{width:100%;margin:0;min-height:43px}.school-card:focus-within{outline:2px solid #dfc77c;outline-offset:2px}
+.school-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.school-tools button{flex:1 1 170px}
+@media(max-width:520px){.school-head{padding:14px}.school-card{padding:15px}.school-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.school-card{transition:none!important}}
+
+.school-icon{width:25px;height:25px;display:inline-block;vertical-align:middle;margin-right:9px;color:#a7e6c8;flex:none}
+.school-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.school-card:hover{transform:translateY(-3px);border-color:#d6bd76;box-shadow:0 12px 28px #0005}
+.school-card button{transition:background-color .18s ease,transform .18s ease}
+.school-card button:hover:not(:disabled){transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.school-card,.school-card button{transition:none!important}.school-card:hover,.school-card button:hover{transform:none!important}}
+
+/* Alpha 2.1 shared interface refinement */
+#game > .card,#game > section:not(.school-grid):not(.school-head),.panel{border-radius:15px;border-color:#82bda477;box-shadow:0 8px 22px #0003}
+#game button{border-radius:11px;min-height:42px;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+#game button:hover:not(:disabled){border-color:#e5d08b;filter:brightness(1.08)}
+#game button:focus-visible{outline:3px solid #e5d08b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#game button{transition:none!important;transform:none!important}}
+
+/* The consequence appears with a gentle reveal, then stays readable. */
+@keyframes consequenceReveal{0%{opacity:0;transform:translateY(12px) scale(.98);border-color:#82bda477;box-shadow:0 0 0 transparent}65%{opacity:1;transform:translateY(0) scale(1.01);border-color:#f1d38a;box-shadow:0 0 24px #d6b46e55}100%{opacity:1;transform:none;border-color:#d6b46e;box-shadow:0 8px 22px #0003}}
+.school-card.consequence-reveal{border:2px solid #d6b46e;background:linear-gradient(145deg,#1a483d,#27364b);animation:consequenceReveal .9s ease-out both}
+@media(prefers-reduced-motion:reduce){.school-card.consequence-reveal{animation:none!important}}
+
+.period-icon{width:23px;height:23px;color:#e8c66d;margin-right:9px;vertical-align:middle;flex:none}.map-consequence:has(.period-icon){display:flex;align-items:center;gap:4px}.map-consequence .period-icon{margin-right:6px}
+
+#school-atmosphere{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px auto 0;padding:9px 12px;width:max-content;max-width:calc(100% - 24px);border:1px solid #4c8e79;border-radius:12px;background:#102f2a;color:#e9dfbd;font-size:.82rem;font-weight:700;flex-wrap:wrap}#school-atmosphere .atmos-item{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:8px;background:#1b423a}#school-atmosphere .school-icon{margin:0;width:22px;height:22px;color:#e8c66d}#school-atmosphere .weather-icon{color:#b9c8fa}#school-atmosphere .atmos-divider{opacity:.5}
+</style><style>
+.consequence-scene{border:1px solid #c5a76b;border-radius:16px;background:linear-gradient(135deg,#153f35,#202d43);padding:18px;margin:14px 0 20px;box-shadow:0 8px 25px #0005}
+.consequence-scene h3{margin:0 0 10px;color:#f3d89b;letter-spacing:.07em}
+.consequence-art{font-size:clamp(42px,7vw,78px);font-weight:800;letter-spacing:.06em;line-height:1.1;color:#d9c18b;text-shadow:0 3px 12px #0008;min-height:85px;display:flex;align-items:center;justify-content:center;border:1px dashed #9b8862;border-radius:12px;background:#071c1c66;margin-bottom:12px;text-align:center}
+.consequence-scene p{margin:8px 0;color:#f3f2e8}.consequence-count{color:#d9c18b;font-weight:700;margin:12px 0}.school-card.changed-room{border:2px solid #d6b46e;background:linear-gradient(145deg,#1a483d,#27364b)}
+</style>
+<style>.alpha3-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.alpha3-controls button{display:block!important;visibility:visible!important;opacity:1!important;min-height:58px!important;width:100%;white-space:normal}.alpha3-controls button:nth-child(3){border:2px solid #a9d5a9}.alpha3-controls button:nth-child(4){border:2px solid #d7b778}@media(max-width:540px){.alpha3-controls{grid-template-columns:1fr}} </style>
+<style>.map-consequence{margin:12px 0 7px;color:#ffe3a6;font-size:.82rem;font-weight:800;letter-spacing:.05em}.map-change-tag{display:inline-block;padding:5px 9px;margin:3px 5px 8px 0;border-radius:999px;background:#594b2a;color:#fff1ca;border:1px solid #c9ad6d;font-size:.75rem;font-weight:700}.school-card.changed-room{border:2px solid #d6b46e}</style><style>
+.relationship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.relationship-card{border:1px solid #b9a36e;background:linear-gradient(145deg,#173d35,#29324b);border-radius:14px;padding:17px}.relationship-card h3{color:#ffe0a0;margin:0 0 10px}.relationship-card p{font-size:.91rem;margin:9px 0}.relationship-card progress{width:100%;height:16px;accent-color:#cbb376}@media(max-width:650px){.relationship-grid{grid-template-columns:1fr}}
+</style>
+<style>
+.result-panel.beta-ending{position:relative;overflow:hidden;border:2px solid #c9aa68;box-shadow:0 0 0 1px #6b5d85,0 14px 34px #0005;animation:betaEndingEnter .75s ease-out both}
+.result-panel.beta-ending:before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#9a83c9,#e9c982,#7bbfa8)}
+.beta-ending .result-badge{letter-spacing:.12em;color:#f3d995}
+.beta-ending h3{font-size:clamp(1.6rem,4vw,2.5rem);color:#f4db9e}
+.beta-epilogue{margin:20px 0;padding:18px 20px;border:1px solid #c9aa68;border-radius:14px;background:linear-gradient(135deg,#263e39,#343047);animation:betaEpilogueEnter .8s .2s both}
+.beta-epilogue-label{color:#f1d38f;font-size:.83rem;font-weight:800;letter-spacing:.1em}
+.beta-epilogue p{line-height:1.65;margin:10px 0 0;color:#f2edf9}
+.beta-ending-footnote{font-size:.82rem;opacity:.8;margin-top:16px}
+@keyframes betaEndingEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes betaEpilogueEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.result-panel.beta-ending,.beta-epilogue{animation:none!important}}
+</style><style id="beta14-ui-polish">
+/* Beta 1.4: consistent, responsive presentation across old and new screens. */
+:root{color-scheme:dark;--ui-gold:#e9c982;--ui-emerald:#83e9b2;--ui-border:#658a80}
+main{width:min(100% - 24px,1100px);margin-inline:auto;box-sizing:border-box}
+main>section,#game{min-width:0;box-sizing:border-box}
+#game{border:1px solid var(--ui-border);border-radius:16px;padding:clamp(14px,3vw,24px);background:linear-gradient(150deg,#172b30,#1c2937)}
+#game h2,#game h3{line-height:1.25;overflow-wrap:anywhere}
+#game p,#game li,.hub-card p,.school-card p{line-height:1.55;overflow-wrap:anywhere}
+button{min-height:42px;border-radius:9px;transition:background-color .16s ease,border-color .16s ease,transform .16s ease;cursor:pointer}
+button:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{cursor:not-allowed;opacity:.65}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffda82;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.actions button{flex:0 1 auto;max-width:100%;white-space:normal}
+.hub-card,.school-card,.relationship-card,.training-event,.result-panel{box-sizing:border-box;min-width:0;box-shadow:0 5px 16px #0002}
+.hub-card,.school-card,.relationship-card{border-radius:13px}
+.hub-card button,.school-card button,.relationship-card button{max-width:100%;white-space:normal}
+.hub-grid,.school-grid,.relationship-grid{min-width:0}
+#school-atmosphere{margin-inline:auto;max-width:100%;box-sizing:border-box}
+#game .result-panel{max-width:100%}
+#game .result-panel button{margin-block:4px}
+#log{overflow-wrap:anywhere}
+@media(max-width:640px){main{width:calc(100% - 16px)}#game{padding:14px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{width:100%;font-size:.9rem;padding:10px 6px}.hub-grid,.school-grid,.relationship-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:360px){.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}button:not(:disabled):hover{transform:none!important}}
+</style><style>.chronicle-section{border:1px solid #bfa46e;border-radius:13px;padding:15px;margin:14px 0;background:#20363b}.chronicle-section h3{color:#ffdfa1}.chronicle-row{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-top:1px solid #5b736f;flex-wrap:wrap}.chronicle-row span{color:#b9f4d4}</style><style>.chronicle-entry{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #a88e62;border-radius:9px}.chronicle-detail-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}</style><style>.chronicle-summary{background:#233c40;border:1px solid #a88e62;border-radius:10px;padding:12px;margin:12px 0;color:#f6dfaa}.chronicle-search,.chronicle-filter{width:100%;box-sizing:border-box;padding:12px;margin:7px 0 12px;border:1px solid #a88e62;border-radius:8px;background:#162c30;color:#fff}.chronicle-entry[hidden]{display:none!important}</style><style>.chronicle-chapter{font-size:.78rem;letter-spacing:.16em;font-weight:700;color:#f6d59a;margin:0 0 10px}.chronicle-opening{font-size:1.06rem;line-height:1.75;padding:12px 0 16px;border-bottom:1px solid #647873;color:#e7f6f0}.chronicle-section h3{margin-top:14px}.chronicle-detail-text{border-left:3px solid #bfa46e;padding:10px 14px;background:#1b3034}</style><style>
+/* Stable: location story readability and responsive navigation */
+.location-story-progress{display:block;width:100%;height:12px;margin:10px 0 20px;accent-color:#d6b568}
+.location-story-status{font-weight:700;letter-spacing:.015em}
+.location-story-recap{border-left:3px solid #d6b568;padding:14px 18px;margin:16px 0 22px}
+.location-story-recap p{line-height:1.65;overflow-wrap:anywhere}
+.location-story-chapter{padding:12px 14px;border-radius:10px;border:1px solid rgba(214,181,104,.35);line-height:1.65}
+.location-story-chapter strong{display:block;margin-bottom:6px;color:#e8cc88}
+.location-story-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.location-story-nav button{flex:1 1 170px;white-space:normal}
+@media(max-width:540px){.location-story-nav{flex-direction:column}.location-story-recap{padding:12px}}
+</style>
+<style>.location-story-features{border-left:3px solid #bba15e}.location-story-preview{padding:12px;border:1px solid #806f49;border-radius:10px;margin-top:10px}.location-story-preview p{line-height:1.5}</style></head><body><main><h1>Natalijaverse Ultimate Deluxe <small style='font-size:.45em'>v6.0 Stable Story Polish</small></h1><small>Single-file paradox RPG. No emojis. Your choices, not luck, determine the endings.</small><section><div id="stats" class="stats"></div><p id="notice" aria-live="polite"></p><div class="actions"><button data-action="hub">Hub</button><button data-action="schoolChronicle">School Chronicle</button><button data-action="tutorial">Tutorial</button><button data-action="help">Help</button><button data-action="shop">Shop</button><button type="button" id="download-game" style="background:#176a51;color:white;font-weight:700">Download Game v6.0 Stable (HTML)</button><button data-action="save">Download Save</button><button data-action="sheet">Download Character Sheet</button><button data-action="import">Import Save</button><button data-action="restart">New Game</button></div><input type="file" id="file" accept=".json,application/json" hidden></section><div id="school-atmosphere" role="status" aria-label="School period and fictional weather"></div><section id="game" aria-live="polite"></section><section><h3>Event Log</h3><div id="log"></div></section></main><div id="achievement-toasts" role="status" aria-live="polite" aria-atomic="false"></div><script>
 'use strict';
 const KEY='natalijaverse_ultimate_v1';
-const defaults=()=>({stage:0,cleared:[],hp:100,maxHp:100,sanity:100,logic:100,chicken:0,teacher:0,gold:20,mewing:0,leon:0,ian:0,adam:0,badam:0,ach:[],inventory:{},boss:null,ending:null,turn:0,originalSeen:false,puzzles:{},attempts:{},trainingPressure:0,trainingRepeat:0,trainingLast:"",trainingSessions:0,teacherEventDone:false,teacherEventActive:false,teacherDecision:null,chickenEventDone:false,mewEventDone:false,activeConsequence:null,carolPriceSurcharge:0,mirrorSuspicion:0,garyInspectionDone:false,garyInspectionActive:false,garyInspectionDecision:null});
+const defaults=()=>({stage:0,cleared:[],hp:100,maxHp:100,sanity:100,logic:100,chicken:0,teacher:0,gold:20,mewing:0,leon:0,ian:0,adam:0,badam:0,ach:[],inventory:{},boss:null,ending:null,turn:0,originalSeen:false,puzzles:{},attempts:{},trainingPressure:0,trainingRepeat:0,trainingLast:"",trainingSessions:0,teacherEventDone:false,teacherEventActive:false,teacherDecision:null,chickenEventDone:false,mewEventDone:false,activeConsequence:null,carolPriceSurcharge:0,mirrorSuspicion:0,garyInspectionDone:false,garyInspectionActive:false,garyInspectionDecision:null,sideQuests:{},schoolExploration:{currentLocation:'hallway',visitedLocations:['hallway'],discoveredSecrets:[]}});
 let s=defaults(), messages=[];
 const $=id=>document.getElementById(id);
 const stages=[{name:'Hall of Mirrors',boss:'Teacher',hp:100,reward:25},{name:'Cafeteria of Destiny',boss:'Lunch Lady Carol',hp:150,reward:50},{name:'Library Basement',boss:'The Encyclopaedia',hp:200,reward:70},{name:'Mirror Dimension',boss:'Mirror Natalija',hp:300,reward:100},{name:'Principal Office',boss:'Principal Gary',hp:400,reward:150}];
-const items=[['Chicken Bake',3,'chicken',1],['Energy Drink',5,'sanity',15],['Logic Notes',5,'logic',15],["Leon's Guide",20,'leon',5],["Ian's Reading List",20,'ian',5],["Adam's Debate Notes",15,'adam',5],['Mewing Manual',30,'mewing',10],['Chaos Investment',30,'badam',10],['Teacher Repellent',50,'teacher',-50],['Golden Chicken Bake',100,'chicken',25],['Supreme Homework Pass',150,'pass',1],['Paradox Stabilizer',200,'balance',1],['First Aid Kit',12,'hp',30]];
+const items=[['Chicken Bake',3,'chicken',1],['Energy Drink',5,'sanity',15],['Logic Notes',5,'logic',15],["Leon's Guide",20,'leon',5],["Ian's Reading List",20,'ian',5],["Adam's Debate Notes",15,'adam',5],['Mewing Manual',30,'mewing',10],['Chaos Investment',30,'badam',10],['Teacher Repellent',50,'teacher',-50],['Golden Chicken Bake',100,'chicken',25],['Supreme Homework Pass',150,'pass',1],['Paradox Stabilizer',200,'balance',1],['First Aid Kit',10,'hp',30]];
 function clamp(){for(const k of ['hp','sanity','logic','chicken','teacher','gold','mewing','leon','ian','adam','badam'])s[k]=Math.max(0,Math.min(k==='hp'?s.maxHp:999,Number(s[k])||0));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){notice('Browser storage unavailable; use Download Save.');}}
 function notice(t){$('notice').textContent=t;}
@@ -132,7 +226,10 @@ function hub(){
  ['Training','Earn Gold, improve stats and prepare for difficult fights.','training']]],
  ['EXPLORE THE WORLD',[
  ['NPC Hub','Meet Leon, Reading Ian, Adam and Badam. Build relationships for secret endings.','npcs'],
- ['Hall of Mirrors','Answer strange identity questions and gain small rewards.','mirror']]],
+ ['Explore School','Visit the Hallway, Library, Cafeteria and Training Room.','schoolMap'],
+ ['Quest Journal','Track the five new optional school quests.','questJournal'],
+ ['Optional Boss Arena','Challenge the Substitute Teacher in a strategic encounter.','alpha3Arena'],
+ ['Relationships','View friendship progress and upcoming milestones.','relationshipJournal']]],
  ['PUZZLES AND PROGRESS',[
  ['Paradox Puzzles','Solve six stage-locked puzzles required for the True Ending.','puzzles'],
  ['Achievements','See unlocked challenges and progress towards new ones.','achievements'],
@@ -140,17 +237,162 @@ function hub(){
  ['Escape Hatch','View endings currently unlocked by your choices.','escape']]]];
  for(const [label,cards] of categories){const group=document.createElement('section');group.className='hub-group';const h=document.createElement('h3');h.textContent=label;h.prepend(hubIcon(label==='PREPARE FOR BATTLE'?'prepare':label==='EXPLORE THE WORLD'?'explore':'progress'));group.append(h);const grid=document.createElement('div');grid.className='hub-grid';for(const [name,description,action] of cards){const card=document.createElement('article');card.className='hub-card';const ch=document.createElement('h4');ch.textContent=name;ch.prepend(hubIcon(action));const p=document.createElement('p');p.textContent=description;const b=document.createElement('button');b.textContent='OPEN '+name.toUpperCase();b.dataset.action=action;card.append(ch,p,b);grid.append(card);}group.append(grid);root.append(group);}
 }
-function mirror(){show('Hall of Mirrors','A mirror asks: Who are you?', [['Natalija','identity','yes'],['Not Natalija','identity','no'],['Chicken Bake','identity','bake'],['Back','hub']]);}
-function identity(v){if(v==='yes'){s.sanity+=5;achieve('Identity Confirmed');}if(v==='no')s.logic=Math.max(0,s.logic-10);if(v==='bake')s.chicken++;eventRoll();log('The mirror accepts your answer. Somehow.');hub();}
+  // v6.0 Alpha 2.6 Quest Prototype: exploration is optional and uses the existing save state.
+  const schoolRooms={
+   hallway:{title:'Main Hallway',description:'Lockers line the corridor. The bell rings before anyone touches it.',options:[['Inspect lockers','A locker contains a note: THE LIBRARY KNOWS.'],['Listen at the classroom door','Footsteps stop whenever you stop.']]},
+   library:{title:'Library',description:'Reading Ian has organised the shelves in an order that only makes sense tomorrow.',options:[['Examine the shelves','A book opens to a blank page titled Tomorrow.'],['Read the noticeboard','Ian has left a note about a missing bookmark.']]},
+   cafeteria:{title:'Cafeteria',description:'Lunch Lady Carol watches the Chicken Bakes with suspicion.',options:[['Check the menu','Today: Chicken Bake. Tomorrow: also Chicken Bake.'],['Inspect the counter','The counter has a sign: NO PARADOX DISCOUNTS.']]},
+   trainingRoom:{title:'Training Room',description:'A warning meter hums on the wall. The training equipment is ready.',options:[['Read warning','Repeated training may destabilise reality.'],['Inspect equipment','The familiar training tools are waiting.']]}
+  };
+  function exploration(){
+   const fallback={currentLocation:'hallway',visitedLocations:['hallway'],discoveredSecrets:[]};
+   const e=s.schoolExploration;
+   if(!e||typeof e!=='object'||Array.isArray(e)){s.schoolExploration={...fallback};return s.schoolExploration;}
+   if(!schoolRooms[e.currentLocation])e.currentLocation='hallway';
+   if(!Array.isArray(e.visitedLocations))e.visitedLocations=['hallway'];
+   e.visitedLocations=[...new Set(['hallway',...e.visitedLocations.filter(x=>typeof x==='string'&&schoolRooms[x])])];
+   if(!Array.isArray(e.discoveredSecrets))e.discoveredSecrets=[];
+   return e;
+  }
+  function schoolBlocked(){
+   if(s.ending){endingScreen();return true;}
+   if(s.boss){battle();return true;}
+   if(s.garyInspectionActive){garyInspection();return true;}
+   if(s.activeConsequence){consequenceEvent();return true;}
+   if(s.teacherEventActive){teacherEvent();return true;}
+   return false;
+  }
+  const questDefs={
+   bookmark:{name:'The Missing Bookmark',room:'library',intro:'Reading Ian asks you to locate the bookmark hidden among contradictory books.',choices:[['Check the index','correct'],['Tear out a page','wrong']],reward:'+20 Logic'},
+   chair:{name:'The Cheating Chair',room:'hallway',intro:'Adam suspects a chair is moving when nobody watches. How will you test it?',choices:[['Watch its reflection','correct'],['Kick the chair','wrong']],reward:'+30 Gold'},
+   badam:{name:"Badam's Master Plan",room:'trainingRoom',intro:'Badam wants help stabilising a highly questionable experiment.',choices:[['Inspect the safety switch','correct'],['Pull every lever','wrong']],reward:'+15 Mewing'},
+   bakes:{name:'Chicken Bake Shortage',room:'cafeteria',intro:'Carol asks you to investigate why the supply keeps vanishing.',choices:[['Count the deliveries','correct'],['Blame the Shopkeeper','wrong']],reward:'One First Aid Kit'},
+   compass:{name:"Leon's Lost Compass",room:'hallway',intro:'Leon lost a compass that points to places that should not exist.',choices:[['Follow the strange ticking','correct'],['Ignore the sound','wrong']],reward:'+10 Gold and +5 Logic'}
+  };
+  function questState(){if(!s.sideQuests||typeof s.sideQuests!=='object'||Array.isArray(s.sideQuests))s.sideQuests={};return s.sideQuests;}
+  const questBranches={
+ bookmark:[['Return the bookmark to Ian','Ian restores the forbidden index. The library shelves settle into place.','+20 Logic','logic',20],['Keep a copy of its notes','You preserve a private clue, but Ian must reorganise the shelves himself.','+10 Logic and +10 Gold','mixed',10]],
+ chair:[['Document the moving chair','Adam posts your evidence on the noticeboard. The chair stops moving in public.','+30 Gold','gold',30],['Help Adam conceal the chair','Adam hides it behind the lockers. Strange scraping continues after class.','+15 Gold and +5 Logic','mixed',15]],
+ badam:[['Use the safety switch','The machine stabilises and Badam reluctantly follows the instructions.','+15 Mewing','mewing',15],['Redirect the unstable current','A harmless spark lights up the training room. Badam declares it a triumph.','+8 Mewing and +10 Gold','badam',8]],
+ bakes:[['Return the missing delivery','Carol restocks the counter and thanks you for investigating.','First Aid Kit','kit',1],['Sell the spare delivery receipt','The Shopkeeper pays for the receipt. Carol is still searching for supplies.','+20 Gold','gold',20]],
+ compass:[['Return the compass to Leon','Leon marks a safe path on the hallway map.','+10 Gold and +5 Logic','compass',10],['Study the impossible direction','You learn a new route, but Leon continues looking for his compass.','+15 Logic','logic',15]]
+  };
+  const lastingEffects={
+ bookmark:['Ian keeps the restored index on display.','A private annotation appears on your library desk.'],
+ chair:['Adam pins a warning about the chair in the hallway.','The chair remains hidden behind the lockers.'],
+ badam:['The training machine now shows a green safety light.','A scorch mark remains on the training machine.'],
+ bakes:['The cafeteria counter is restocked.','The delivery notice remains marked MISSING.'],
+ compass:['Leon posts a safe route on the hallway map.','A strange compass sketch appears beside your locker.']
+  };
+  const consequenceVisuals={
+ bookmark:[['RESTORED INDEX','The library index is neatly displayed beside Ian.'],['PRIVATE NOTES','Your annotated pages remain spread across the desk.']],
+ chair:[['WARNING POSTED','Adam warning is pinned beside the lockers.'],['HIDDEN CHAIR','A suspicious chair silhouette peeks from behind the lockers.']],
+ badam:[['SAFE MODE','A green status light shines on the training machine.'],['SCORCH MARK','A dark burn mark remains across the control panel.']],
+ bakes:[['RESTOCKED','The cafeteria counter is full of Chicken Bakes.'],['MISSING','An empty delivery shelf and missing notice remain.']],
+ compass:[['SAFE ROUTE','Leon route is displayed on the hallway board.'],['UNKNOWN ROUTE','An impossible compass diagram is pinned by your locker.']]
+  };
+  function consequenceScene(id){
+   const state=questState()[id];if(state!=='outcome0'&&state!=='outcome1')return null;
+   const [mark,detail]=consequenceVisuals[id][Number(state.slice(-1))];
+   const section=document.createElement('section');section.className='consequence-scene';
+   const heading=document.createElement('h3');heading.textContent='THE SCHOOL HAS CHANGED';section.append(heading);
+   const art=document.createElement('div');art.className='consequence-art';art.textContent=mark;art.setAttribute('aria-label',detail);section.append(art);
+   const text=document.createElement('p');text.textContent=detail;section.append(text);return section;
+  }
+  function lastingFor(id){const q=questState();const st=q[id];return st==='outcome0'||st==='outcome1'?lastingEffects[id][Number(st.slice(-1))]:null;}
+  function schoolConsequences(){if(schoolBlocked())return;const cards=Object.keys(questDefs).filter(id=>lastingFor(id)).map(id=>[questDefs[id].name,lastingFor(id),'questDetail',id,'PERMANENT CHANGE']);questScreen('School Consequences','Your choices have left visible traces around the school.',cards.length?cards:[['No changes yet','Complete a side quest to change the school.','questJournal',undefined,'NOT DISCOVERED']],'hallway');}
+  function questScreen(title,description,cards,room){
+   const root=schoolHeader(title,description,'SCHOOL QUESTS');const grid=document.createElement('section');grid.className='school-grid';
+   for(const [label,detail,action,arg,badge] of cards)schoolCard(grid,label,detail,action,arg,badge||'QUEST');root.append(grid);
+   const nav=document.createElement('div');nav.className='school-actions';nav.append(schoolButton('QUEST JOURNAL','questJournal'),schoolButton('RETURN TO SCHOOL','schoolRoom',room||'hallway'),schoolButton('RETURN TO HUB','hub'));root.append(nav);
+  }
+  function questJournal(){if(schoolBlocked())return;const q=questState();questScreen('Quest Journal','Five optional stories. Your decisions determine the ending and reward.',Object.entries(questDefs).map(([id,d])=>[d.name,q[id]==='done'?'Completed (older save)':q[id]&&q[id].startsWith('outcome')?questBranches[id][Number(q[id].slice(-1))][1]:d.intro,'questDetail',id,q[id]?'PROGRESS: '+q[id].toUpperCase():'NEW']), 'hallway');}
+  function questDetail(id){if(schoolBlocked())return;const d=questDefs[id];if(!d)return questJournal();const state=questState()[id];if(state==='done')return questScreen(d.name,'Completed in an earlier build. Your original reward is preserved.',[],d.room);
+   if(state&&state.startsWith('outcome')){const branch=questBranches[id][Number(state.slice(-1))];return questScreen(d.name,'OUTCOME: '+branch[1]+' Reward received: '+branch[2]+'.',[],d.room);}
+   if(state==='active')return questScreen(d.name,d.intro+' Choose how the story ends. This decision is permanent.',questBranches[id].map((x,i)=>[x[0],x[1]+' Reward: '+x[2],'questChoice',id+':'+i,'DECISION']),d.room);
+   questScreen(d.name,d.intro,[['ACCEPT QUEST','Begin this optional story.','questAccept',id,'START']],d.room);
+  }
+  function questAccept(id){if(schoolBlocked())return;if(!questDefs[id])return questJournal();if(!questState()[id])questState()[id]='active';persist();questDetail(id);}
+  function questChoice(value){if(schoolBlocked())return;const [id,index]=String(value).split(':');const branch=questBranches[id]&&questBranches[id][Number(index)];if(!branch||questState()[id]!=='active')return questJournal();
+   questState()[id]='outcome'+index;const kind=branch[3],n=branch[4];
+   if(kind==='logic')s.logic+=n;if(kind==='gold')s.gold+=n;if(kind==='mewing')s.mewing+=n;
+   if(kind==='kit')s.inventory['First Aid Kit']=(s.inventory['First Aid Kit']||0)+1;
+   if(kind==='mixed'){s.logic+=id==='bookmark'?10:5;s.gold+=n;}
+   if(kind==='badam'){s.mewing+=n;s.gold+=10;}
+   if(kind==='compass'){s.gold+=10;s.logic+=5;}
+   persist();update();questScreen('QUEST COMPLETE: '+questDefs[id].name,'Your choice: '+branch[1]+' Reward received: '+branch[2]+'. The quest is now complete and will disappear from its school location. Your decision and its consequences remain.',[['THE SCHOOL HAS CHANGED',lastingFor(id)||'Your choice has been recorded.','schoolRoom',questDefs[id].room,'LASTING CONSEQUENCE'],['CONTINUE EXPLORING','Return to the school and see what changed.','schoolRoom',questDefs[id].room,'QUEST FINISHED']],questDefs[id].room);
+  }
+  function schoolButton(label,action,value){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;if(value!==undefined)b.dataset.arg=value;return b;}
+  function schoolHeader(title,description,eyebrow){const root=$('game');root.replaceChildren();const head=document.createElement('section');head.className='school-head';const small=document.createElement('div');small.className='eyebrow';small.textContent=eyebrow;const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=description;head.append(small,h,p);root.append(head);return root;}
+  function schoolCard(grid,title,description,action,value,badge){const card=document.createElement('article');card.className=badge==='LASTING CONSEQUENCE'?'school-card consequence-reveal':'school-card';const h=document.createElement('h3');h.textContent=title;const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');symbol.setAttribute('viewBox','0 0 24 24');symbol.setAttribute('aria-hidden','true');symbol.classList.add('school-icon');const path=document.createElementNS('http://www.w3.org/2000/svg','path');const key=action==='schoolRoom'?value:action;const icons={hallway:'M3 21V4h18v17 M9 21v-8h6v8 M7 8h2 M15 8h2',library:'M4 4h7v16H4z M13 4h7v16h-7z M7 8h1 M16 8h1',cafeteria:'M5 3v8 M8 3v8 M5 7h3 M6.5 11v10 M16 3c-5 5-4 10 0 10v8',trainingRoom:'M3 9h3v6H3z M6 7h3v10H6z M9 12h6 M15 7h3v10h-3z M18 9h3v6h-3z',npc:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-5 16-5 16 0',shop:'M3 9h18l-2-5H5z M5 9v12h14V9 M9 21v-7h6v7',training:'M3 9h3v6H3z M6 7h3v10H6z M9 12h6 M15 7h3v10h-3z M18 9h3v6h-3z',puzzles:'M9 3h6v5h5v5h-5v8H9v-8H4V8h5z'};path.setAttribute('d',icons[key]||'M4 4h16v16H4z M8 12h8 M12 8v8');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');symbol.append(path);h.prepend(symbol);const p=document.createElement('p');p.textContent=description;card.append(h,p);if(badge){const tag=document.createElement('span');tag.className='badge';tag.textContent=badge;card.append(tag);}card.append(schoolButton('OPEN '+title.toUpperCase(),action,value));grid.append(card);}
+  function schoolMap(){
+   if(schoolBlocked())return;
+   advanceRoaming();const e=exploration();const root=schoolHeader('School Map','Explore four school locations. Existing gameplay and the Hub remain accessible.','Natalijaverse / School Exploration');
+   const period=document.createElement('div');period.className='map-consequence';period.append(periodIcon(schoolPeriod()),document.createTextNode('CURRENT SCHOOL PERIOD: '+schoolPeriod()+' | Periods advance every five minutes.'));root.append(period);root.append(schoolButton('VIEW NPC TIMETABLE','npcTimetable'));const grid=document.createElement('section');grid.className='school-grid';
+   const roomChanges={hallway:['chair','compass'],library:['bookmark'],cafeteria:['bakes'],trainingRoom:['badam']};
+   for(const [id,r] of Object.entries(schoolRooms)){
+    const changed=(roomChanges[id]||[]).filter(q=>lastingFor(q));
+    schoolCard(grid,r.title,r.description,'schoolRoom',id,e.visitedLocations.includes(id)?'VISITED':'NOT YET VISITED');const present=Object.keys(roamingNPCs).filter(n=>npcLocation(n)===id);if(present.length){const tag=document.createElement('div');tag.className='map-consequence';tag.textContent='NPC HERE: '+present.map(n=>roamingNPCs[n].name).join(', ');grid.lastElementChild.append(tag);}
+    if(changed.length){
+     const card=grid.lastElementChild;card.classList.add('changed-room');
+     const marker=document.createElement('div');marker.className='map-consequence';marker.textContent='SCHOOL CHANGED: '+changed.length+' '+(changed.length===1?'CONSEQUENCE':'CONSEQUENCES');card.insertBefore(marker,card.lastElementChild);
+     for(const q of changed){const tag=document.createElement('span');tag.className='map-change-tag';tag.textContent=consequenceVisuals[q][Number(questState()[q].slice(-1))][0];card.insertBefore(tag,card.lastElementChild);}
+    }
+   }
+   root.append(grid);const tools=document.createElement('div');tools.className='school-tools';tools.append(schoolButton('QUEST JOURNAL','questJournal'),schoolButton('SCHOOL CONSEQUENCES','schoolConsequences'),schoolButton('RETURN TO HUB','hub'));root.append(tools);
+  }
+  function schoolRoom(id){
+   if(schoolBlocked())return;
+   if(!Object.hasOwn(schoolRooms,id))return schoolMap();
+   const e=exploration();e.currentLocation=id;if(!e.visitedLocations.includes(id))e.visitedLocations.push(id);
+   const r=schoolRooms[id];const root=schoolHeader(r.title,r.description,'School / '+r.title);const localChanges={hallway:['chair','compass'],library:['bookmark'],cafeteria:['bakes'],trainingRoom:['badam']};for(const qid of localChanges[id]||[]){const scene=consequenceScene(qid);if(scene)root.append(scene);}
+   const links={hallway:[['Visit Library','schoolRoom','library'],['Visit Cafeteria','schoolRoom','cafeteria'],['Visit Training Room','schoolRoom','trainingRoom']],library:[['Talk to Reading Ian','npc','ian'],['Solve Paradox Puzzles','puzzles']],cafeteria:[['Enter Shop','shop'],['Talk to Shopkeeper','shopTalk'],['Talk to Lunch Lady Carol','schoolCarol']],trainingRoom:[['Begin Training','training'],['View Training Status','schoolTrainingStatus']]};
+   const grid=document.createElement('section');grid.className='school-grid';
+   const roomQuests={hallway:['chair','compass'],library:['bookmark'],cafeteria:['bakes'],trainingRoom:['badam']};
+   for(const qid of roomQuests[id]||[]){const effect=lastingFor(qid);if(effect)schoolCard(grid,'Changed: '+questDefs[qid].name,effect,'questDetail',qid,'YOUR CONSEQUENCE');}
+   const available={hallway:['chair','compass'],library:['bookmark'],cafeteria:['bakes'],trainingRoom:['badam']};for(const q of available[id]||[]){const status=questState()[q];if(status==='done'||status==='outcome0'||status==='outcome1')continue;schoolCard(grid,'Quest: '+questDefs[q].name,'Start or continue this school side quest.','questDetail',q,'SIDE QUEST');}
+   for(const [label,action,value] of links[id]||[])schoolCard(grid,label,'Open this activity using the existing Natalijaverse gameplay system.',action,value,'ACTIVITY');
+   for(let i=0;i<r.options.length;i++)schoolCard(grid,r.options[i][0],'Investigate this part of the school.', 'schoolInspect',id+':'+i,'EXPLORE');
+   if(dynamicEvents[id]){const chosen=dynamicState()[id];const ev=dynamicEvents[id];if(chosen===undefined)schoolCard(grid,'LIVE EVENT: '+ev.name,ev.intro,'dynamicEvent',id,'NEW EVENT');else schoolCard(grid,'EVENT CONSEQUENCE: '+ev.name,ev.choices[chosen][1],'dynamicJournal',undefined,'SCHOOL CHANGED');}
+   for(const npcId of Object.keys(roamingNPCs)){if(npcLocation(npcId)===id)schoolCard(grid,'VISITING: '+roamingNPCs[npcId].name,roamingNPCs[npcId].scene,'roamingTalk',npcId,'NPC HERE');}
+   root.append(grid);const tools=document.createElement('div');tools.className='school-tools';if(id!=='hallway')tools.append(schoolButton('BACK TO HALLWAY','schoolRoom','hallway'));tools.append(schoolButton('OPEN SCHOOL MAP','schoolMap'),schoolButton('RETURN TO HUB','hub'));root.append(tools);
+  }
+  function schoolInspect(value){
+   if(schoolBlocked())return;
+   const [id,index]=String(value||'').split(':');
+   if(!Object.hasOwn(schoolRooms,id))return schoolMap();
+   const r=schoolRooms[id],i=Number(index);
+   if(!Number.isInteger(i)||i<0||i>=r.options.length)return schoolRoom(id);
+   schoolRoom(id);notice(r.options[i][1]);
+  }
+const npcQuestResponses={
+ ian:{bookmark:['You returned the bookmark. The shelves finally agree on an order.','You kept the notes? Please do not cite books without permission.'],compass:['Leon restored the safe route. I have added it to the library atlas.','That impossible compass direction appears in a forbidden atlas.'],chair:['Adam posted a warning. I filed a copy under dangerous furniture.','The chair disappeared? My catalogue lists one missing seat.']},
+ adam:{chair:['The warning is up. Even Gary cannot ignore that chair.','Good hiding place. If anyone asks, the scraping is the heating.'],badam:['Badam actually stabilised something. I am checking for tricks.','The scorch mark proves Badam should not run experiments.'],compass:['Leon has a safer route now. It avoids the chair, thankfully.','That compass sketch points straight toward the suspicious chair.']},
+ badam:{badam:['The safety light is green. I resent your boring success.','That scorch mark is my signature. Do not tell Gary.'],chair:['Adam exposed the chair. That was my backup accomplice!','You hid the chair? Excellent. Plausible deniability.'],bakes:['Carol has supplies again. My lunch scheme is ruined.','Missing Chicken Bakes? I know absolutely nothing.']},
+ leon:{compass:['Thanks for returning my compass. I marked a safer route.','You studied the impossible direction? Be careful with it.'],chair:['Adam warned everyone about the chair. Take the other corridor.','The chair is hidden, but I still hear it moving.'],bookmark:['Ian has his bookmark. The library route should be clearer.','Those private notes might explain why the map keeps changing.']},
+ carol:{bakes:['The delivery is back. Lunch can proceed normally.','The receipt was sold? My supplies are still missing.'],badam:['The training machine is safe. Keep Badam away from my ovens.','That scorch mark had better not spread to my kitchen.'],chair:['A warning about a cheating chair? Not in my cafeteria.','If you hid that chair near my tables, move it.']},
+ shopkeeper:{bakes:['Carol has her delivery back. One less complaint for me.','That receipt was worth something. Do not ask how much.'],compass:['Leon has a route again. Good for deliveries.','Impossible directions are terrible for shipping.'],bookmark:['Ian restored the index. I can find my receipts now.','Secret notes? I could sell a notebook for those.']}
+};
+function npcQuestLine(n,advance=false){
+ const responses=npcQuestResponses[n];if(!responses)return '';
+ const states=questState();const available=Object.keys(responses).filter(id=>states[id]==='outcome0'||states[id]==='outcome1');
+ if(!available.length)return '';
+ // Existing conversation counters provide a stable rotation without extra save fields.
+ const count=n==='shopkeeper'?(Number(s.shopTalkCount)||0):n==='carol'?(Number(s.trainingSessions)||0):(Number(s[n])||0);
+ const index=advance?Math.max(0,count-1):count;
+ const id=available[index%available.length];return responses[id][Number(states[id].slice(-1))];
+}
+function schoolCarol(){if(schoolBlocked())return;show('Lunch Lady Carol',npcQuestLine('carol')||'Carol guards the Chicken Bakes. Her prices and consequences still use the existing shop system.',[['Enter Shop','shop'],['Return to Cafeteria','schoolRoom','cafeteria'],['Return to Hub','hub']]);}
+function schoolTrainingStatus(){if(schoolBlocked())return;show('Training Status','Reality Stability: '+(100-s.trainingPressure)+'%. Training sessions: '+s.trainingSessions+'.', [['Begin Training','training'],['Return to Training Room','schoolRoom','trainingRoom'],['Return to Hub','hub']]);}
 function npcs(){show('NPC Hub','Everyone has opinions. Some are even their own.',[['Leon','npc','leon'],['Reading Ian','npc','ian'],['Adam','npc','adam'],['Badam','npc','badam'],['Back','hub']]);}
-function npc(n){const desc={leon:'Leon studies the scoreboard and distrusts Mirror Leon.',ian:'Reading Ian has been reading Book Two before Book One.',adam:'Adam is debating a chair. The chair is winning.',badam:'Badam wears a fake moustache and denies being Adam.'};show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+desc[n],[['Talk','talk',n],...(n==='leon'?[['Give Chicken Bake','give',n,s.chicken<1]]:[]),...(n==='ian'?[['Borrow Book','borrow']]:[]),...(n==='adam'?[['Debate','debate']]:[]),...(n==='badam'?[['Fund Chaos (5 gold)','fund',n,s.gold<5]]:[]),['Back','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
-function talk(n){if(checkForcedEnding())return;s[n]++;const lines={leon:'Leon: '+(['Never trust the scoreboard.','A compass helps you find the Hub. It cannot help you find common sense.','If the Shop looks suspicious, check your supplies before blaming the universe.','You are finding your own way now. Just remember to save before doing something ridiculous.'][(s.leon-1)%4]),ian:'Ian: '+(['The ending is in the footnotes.','I found a chapter about paradoxes. Unfortunately, it references itself.','The library has three copies of a book that was never written. I have reserved all of them.','Read carefully. Sometimes the clue is what the page refuses to say.'][(s.ian-1)%4]),adam:'Adam: '+(['The chair is cheating.','You came back? Good. I have been watching that chair. It moved when nobody was looking.','I tested my theory. The chair only cheats when the scoreboard is watching.','New plan: we distract the scoreboard, then question the chair. Quietly.'][(s.adam-1)%4]),badam:'Badam: '+(['My moustache is completely authentic.','Someone accused me of causing chaos. I demand evidence. Preferably evidence I can destroy.','I have a flawless plan. It only requires you to ignore the first seventeen flaws.','If Gary asks, we were studying. If the Teacher asks, we were somewhere else.'][(s.badam-1)%4])};log(lines[n]);if(s[n]>=10)achieve(n+' Regular');eventRoll();if(checkForcedEnding())return;show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+lines[n].split(': ').slice(1).join(': '),[['Continue Conversation','npc',n],['Back to NPC Hub','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
+function npc(n){const desc={leon:'Leon studies the scoreboard and distrusts Mirror Leon.',ian:'Reading Ian has been reading Book Two before Book One.',adam:'Adam is debating a chair. The chair is winning.',badam:'Badam wears a fake moustache and denies being Adam.'};show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+(npcQuestLine(n)||desc[n]),[['Talk','talk',n],...(n==='leon'?[['Give Chicken Bake','give',n,s.chicken<1]]:[]),...(n==='ian'?[['Borrow Book','borrow']]:[]),...(n==='adam'?[['Debate','debate']]:[]),...(n==='badam'?[['Fund Chaos (5 gold)','fund',n,s.gold<5]]:[]),['Back','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
+function talk(n){if(checkForcedEnding())return;s[n]++;const lines={leon:'Leon: '+(['Never trust the scoreboard.','A compass helps you find the Hub. It cannot help you find common sense.','If the Shop looks suspicious, check your supplies before blaming the universe.','You are finding your own way now. Just remember to save before doing something ridiculous.'][(s.leon-1)%4]),ian:'Ian: '+(['The ending is in the footnotes.','I found a chapter about paradoxes. Unfortunately, it references itself.','The library has three copies of a book that was never written. I have reserved all of them.','Read carefully. Sometimes the clue is what the page refuses to say.'][(s.ian-1)%4]),adam:'Adam: '+(['The chair is cheating.','You came back? Good. I have been watching that chair. It moved when nobody was looking.','I tested my theory. The chair only cheats when the scoreboard is watching.','New plan: we distract the scoreboard, then question the chair. Quietly.'][(s.adam-1)%4]),badam:'Badam: '+(['My moustache is completely authentic.','Someone accused me of causing chaos. I demand evidence. Preferably evidence I can destroy.','I have a flawless plan. It only requires you to ignore the first seventeen flaws.','If Gary asks, we were studying. If the Teacher asks, we were somewhere else.'][(s.badam-1)%4])};log(lines[n]);if(s[n]>=10)achieve(n+' Regular');eventRoll();if(checkForcedEnding())return;show(n==='ian'?'Reading Ian':n[0].toUpperCase()+n.slice(1),(n==='ian'?'READING IAN':n.toUpperCase())+': '+(npcQuestLine(n,true)||lines[n].split(': ').slice(1).join(': ')),[['Continue Conversation','npc',n],['Back to NPC Hub','npcs']]);formatDialogueScene();addCharacterSymbol(n);}
 function give(){if(s.chicken>0){s.chicken--;s.leon+=2;log('Leon accepts the chicken bake.');}npc('leon');}
 function borrow(){s.ian+=2;s.logic+=5;log('Borrowed Paradox Theory: +5 logic.');eventRoll();npc('ian');}
 function debate(){s.adam+=2;s.logic+=3;log('Adam changes the subject. +3 logic.');npc('adam');}
 function fund(){if(s.gold>=5){s.gold-=5;s.badam+=3;log('Badam funded another questionable plan.');}npc('badam');}
-function shop(){show('Expanded Chicken Bake Shop','Buy supplies before boss fights. First Aid Kits restore 40 HP in battle, and Homework Passes block one attack. Gold is earned from bosses and training.',[...items.map((x,i)=>[x[0]+' ('+(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))+' gold)','buy',String(i),s.gold<(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))]),['Talk to Shopkeeper','shopTalk'],['Back','hub']]);}
-function shopTalk(){s.shopTalkCount=(Number(s.shopTalkCount)||0)+1;const lines=['Welcome! Supplies are cheaper than defeat. Usually.','You again? I should start charging rent for this conversation.','The First Aid Kits are real. The warranty is a philosophical question.','I once sold a Homework Pass to a teacher. Nobody has seen the homework since.'];show('Shopkeeper','SHOPKEEPER: '+lines[(s.shopTalkCount-1)%lines.length],[['Talk Again','shopTalk'],['Browse Shop','shop'],['Return to Hub','hub']]);formatDialogueScene();addCharacterSymbol('shopkeeper');}
+function shop(){show('Expanded Chicken Bake Shop','Buy supplies before boss fights. First Aid Kits cost 10 Gold and restore 40 HP in battle; Homework Passes block one attack. Gold is earned from bosses and training.',[...items.map((x,i)=>[x[0]+' ('+(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))+' gold)','buy',String(i),s.gold<(x[1]+(x[0]==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0))]),['Talk to Shopkeeper','shopTalk'],['Back','hub']]);}
+function shopTalk(){s.shopTalkCount=(Number(s.shopTalkCount)||0)+1;const lines=['Welcome! Supplies are cheaper than defeat. Usually.','You again? I should start charging rent for this conversation.','The First Aid Kits are real. The warranty is a philosophical question.','I once sold a Homework Pass to a teacher. Nobody has seen the homework since.'];show('Shopkeeper','SHOPKEEPER: '+(npcQuestLine('shopkeeper',true)||lines[(s.shopTalkCount-1)%lines.length]),[['Talk Again','shopTalk'],['Browse Shop','shop'],['Return to Hub','hub']]);formatDialogueScene();addCharacterSymbol('shopkeeper');}
 function buy(i){const [name,cost,k,amount]=items[Number(i)];const actualCost=cost+(name==='First Aid Kit'&&s.carolPriceSurcharge>0?4:0);if(!name||s.gold<actualCost)return shop();s.gold-=actualCost;if(name==='First Aid Kit'&&s.carolPriceSurcharge>0)s.carolPriceSurcharge--;if(k==='pass')s.inventory.pass=(s.inventory.pass||0)+1;else if(k==='balance'){s.logic=42;s.sanity=42;achieve('Perfect Balance');}else s[k]+=amount;s.inventory[name]=(s.inventory[name]||0)+1;achieve('First Purchase');log('Bought '+name+'.');shop();}
 function inventory(){show('Inventory',Object.entries(s.inventory).map(([k,v])=>k+': '+v).join('\n')||'Empty.',[['Back','hub']]);}
 function training(){if(checkForcedEnding())return;if(s.garyInspectionActive)return garyInspection();if(s.activeConsequence)return consequenceEvent();if(s.teacherEventActive)return teacherEvent();show('Paradox Training','Reality Stability: '+(100-s.trainingPressure)+'%. '+forcedWarning()+' Repeating an action raises pressure faster. At 30 pressure, Teacher Duplication interrupts training. Argue With Teacher and Mew add only 2 pressure each; you can spend 20 Gold to remove 30 pressure.',[['Farm Chicken (+5)','train','chicken'],['Argue With Teacher (+15)','train','teacher'],['Question Reality (-10 logic)','train','logic'],['Read Forbidden Book (-10 sanity)','train','sanity'],['Mew (+5)','train','mewing'],['Earn Gold (+10)','train','gold'],['Balance Universe (42/42)','train','balance'],['Restore Logic and Sanity','train','restore'],['Stabilise Reality (20 Gold, -30 Pressure)','train','stabilise',s.gold<20],['Escape Hatch','escape'],['Back','hub']]);}
@@ -358,6 +600,8 @@ const endings=[
 ['Logic Collapse',s=>s.logic<=0&&seals('mirror'),'Two plus two equals Tuesday.'],
 ['Natalija Ascension',s=>s.sanity<=0&&seals('mirror'),'You become pure paradox.'],
 ['42 Ending',s=>s.logic===42&&s.sanity===42&&seals('library'),'You discover the answer and forget the question.'],
+['School Restored',s=>s.stage===5&&seals('final','mirror','score','library','leon','chaos')&&s.sideQuests?.bookmark==='outcome0'&&s.sideQuests?.bakes==='outcome0'&&s.sideQuests?.chair==='outcome0','Ian restores the Library, Carol receives the missing supplies, and Adam posts his evidence. The school is no longer perfect, but its people have chosen to repair it together.'],
+['Paradox Unleashed',s=>s.stage===5&&seals('final','mirror','score','library','leon','chaos')&&s.sideQuests?.bookmark==='outcome1'&&s.sideQuests?.badam==='outcome1'&&s.sideQuests?.compass==='outcome1','The forbidden notes, redirected machine and strange compass reveal a new route through reality. Natalija steps into the unknown while the school rearranges itself behind her.'],
 ['Escape Ending',s=>true,'You escape, but the Natalijaverse escapes with you.']];
 
 const forcedEndingNames=['Reality Collapse','Infinite Detention','Mewing Singularity'];
@@ -375,7 +619,20 @@ function forcedWarning(){
 }
 function escape(){const options=endings.filter(x=>!forcedEndingNames.includes(x[0])&&x[1](s));show('Escape Hatch','Endings now require progression and puzzle seals. Visit Paradox Puzzles in the hub to unlock more. The normal Escape Ending remains available.',[...options.map(x=>[x[0],'end',x[0]]),['Back','training']]);}
 function end(name){const e=endings.find(x=>x[0]===name&&x[1](s));if(!e)return escape();s.ending=name;achieve(name);endingScreen();}
-function endingScreen(){const e=endings.find(x=>x[0]===s.ending);resultPanel('ending',s.ending,e?e[2]:'The paradox continues.',['Achievements earned: '+s.ach.length,'Bosses defeated: '+s.stage+'/5'],[['Download Save','save'],['New Game','restart']]);}
+function endingScreen(){
+ const e=endings.find(x=>x[0]===s.ending);
+ resultPanel('ending',s.ending,e?e[2]:'The paradox continues.',['Achievements earned: '+s.ach.length,'Bosses defeated: '+s.stage+'/5'],[['Download Save','save'],['New Game','restart']]);
+ const panel=document.querySelector('#game .result-panel.ending');if(!panel)return;
+ panel.classList.add('beta-ending');
+ const badge=panel.querySelector('.result-badge');if(badge)badge.textContent='YOUR STORY, YOUR ENDING';
+ const details={
+  'School Restored':['A SCHOOL REBUILT','Ian can organise the Library again. The cafeteria has supplies, and the Hallway displays the evidence of the Cheating Chair. Your choices have made the school safer.'],
+  'Paradox Unleashed':['THE PARADOX REMAINS',"Ian's private notes, Badam's redirected machine and Leon's mysterious compass leave the school full of unanswered questions. You chose discovery over certainty."]
+ };
+ const content=details[s.ending];
+ if(content){const ep=document.createElement('section');ep.className='beta-epilogue';const label=document.createElement('div');label.className='beta-epilogue-label';label.textContent=content[0];const para=document.createElement('p');para.textContent=content[1];ep.append(label,para);const actions=panel.querySelector('.actions');panel.insertBefore(ep,actions||null);}
+ const footer=document.createElement('p');footer.className='beta-ending-footnote';footer.textContent='This ending has been recorded in your achievements. Download your save before starting a new game.';panel.append(footer);
+}
 const achievementCatalog=[
 ['Identity Confirmed','Exploration','Choose Natalija in the mirror.',()=>s.ach.includes('Identity Confirmed')?1:0,1],
 ['First Purchase','Shop','Buy any shop item.',()=>s.ach.includes('First Purchase')?1:0,1],
@@ -414,7 +671,12 @@ function download(name,text,type){const url=URL.createObjectURL(new Blob([text],
 function save(){download('Natalijaverse_Save.json',JSON.stringify(s,null,2),'application/json');notice('Save downloaded.');}
 function sheet(){download('Natalijaverse_Character.txt',Object.entries(s).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n'),'text/plain');notice('Character sheet downloaded.');}
 function importSave(){ $('file').click();}
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||!Number.isInteger(obj.stage)||obj.stage<0||obj.stage>5||!Array.isArray(obj.ach)||!Array.isArray(obj.cleared)||typeof obj.inventory!=='object')throw Error('Invalid save');const next=defaults();for(const k of Object.keys(next)){if(typeof next[k]==='number'){if(Number.isFinite(obj[k]))next[k]=obj[k];}else if(k==='ach'||k==='cleared'){next[k]=obj[k].filter(x=>typeof x==='string').slice(0,100);}else if(k==='puzzles'||k==='attempts'){next[k]=obj[k]&&typeof obj[k]==='object'&&!Array.isArray(obj[k])?obj[k]:{};}else if(k==='inventory'){next[k]=Object.fromEntries(Object.entries(obj[k]||{}).filter(([a,b])=>typeof a==='string'&&Number.isInteger(b)&&b>=0).slice(0,100));}else if(k==='ending'){next[k]=endings.some(x=>x[0]===obj[k])?obj[k]:null;}else if(k==='boss'){next[k]=null;}else if(k==='originalSeen'||k==='teacherEventDone'||k==='teacherEventActive'){next[k]=!!obj[k];}else if(k==='trainingLast'){next[k]=typeof obj[k]==='string'?obj[k]:'';}else if(k==='teacherDecision'){next[k]=['explain','fight','escape'].includes(obj[k])?obj[k]:null;}else if(k==='activeConsequence'){next[k]=['carol','mirror'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDecision'){next[k]=['detention','challenge','badam'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDone'||k==='garyInspectionActive'){next[k]=!!obj[k];}else if(k==='chickenEventDone'||k==='mewEventDone'){next[k]=!!obj[k];}}s=next;clamp();log('Save imported.');notice('Save loaded.');s.ending?endingScreen():hub();}catch(err){notice('Could not import: invalid save file.');}e.target.value='';});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||!Number.isInteger(obj.stage)||obj.stage<0||obj.stage>5||!Array.isArray(obj.ach)||!Array.isArray(obj.cleared)||(!obj.inventory||typeof obj.inventory!=='object'||Array.isArray(obj.inventory)))throw Error('Invalid save');const next=defaults();for(const k of Object.keys(next)){if(typeof next[k]==='number'){if(Number.isFinite(obj[k]))next[k]=obj[k];}else if(k==='ach'||k==='cleared'){next[k]=obj[k].filter(x=>typeof x==='string').slice(0,100);}else if(k==='puzzles'||k==='attempts'){next[k]=obj[k]&&typeof obj[k]==='object'&&!Array.isArray(obj[k])?obj[k]:{};}else if(k==='sideQuests'){const q=obj[k];if(q&&typeof q==='object'&&!Array.isArray(q)){for(const id of ['bookmark','chair','badam','bakes','compass'])if(['active','done','outcome0','outcome1'].includes(q[id]))next.sideQuests[id]=q[id];}}else if(k==='schoolExploration'){const e=obj[k];if(e&&typeof e==='object'&&!Array.isArray(e)){next[k]={currentLocation:typeof e.currentLocation==='string'&&schoolRooms[e.currentLocation]?e.currentLocation:'hallway',visitedLocations:Array.isArray(e.visitedLocations)?[...new Set(['hallway',...e.visitedLocations.filter(v=>typeof v==='string'&&schoolRooms[v])])]:['hallway'],discoveredSecrets:[]};}}else if(k==='inventory'){next[k]=Object.fromEntries(Object.entries(obj[k]||{}).filter(([a,b])=>typeof a==='string'&&Number.isInteger(b)&&b>=0).slice(0,100));}else if(k==='ending'){next[k]=endings.some(x=>x[0]===obj[k])?obj[k]:null;}else if(k==='boss'){next[k]=null;}else if(k==='originalSeen'||k==='teacherEventDone'||k==='teacherEventActive'){next[k]=!!obj[k];}else if(k==='trainingLast'){next[k]=typeof obj[k]==='string'?obj[k]:'';}else if(k==='teacherDecision'){next[k]=['explain','fight','escape'].includes(obj[k])?obj[k]:null;}else if(k==='activeConsequence'){next[k]=['carol','mirror'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDecision'){next[k]=['detention','challenge','badam'].includes(obj[k])?obj[k]:null;}else if(k==='garyInspectionDone'||k==='garyInspectionActive'){next[k]=!!obj[k];}else if(k==='chickenEventDone'||k==='mewEventDone'){next[k]=!!obj[k];}}// Beta 1.2: restore additive Alpha/Beta state that predates the base save schema.
+for(const key of ['leonQuests','ianQuests','adamQuests','badamQuests','groupEvents','dynamicSchoolEvents','roamingNPCs','substituteTeacher','subTeacher','optionalBosses']){
+ const value=obj[key];if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<100){next[key]=value;}
+}
+if(obj.schoolExploration&&Array.isArray(obj.schoolExploration.discoveredSecrets))next.schoolExploration.discoveredSecrets=obj.schoolExploration.discoveredSecrets.filter(x=>typeof x==='string').slice(0,100);
+s=next;clamp();log('Save imported.');notice('Save loaded.');s.ending?endingScreen():hub();}catch(err){notice('Could not import: invalid save file.');}e.target.value='';});
 function restart(){if(!confirm('Start a new game and overwrite your current browser save?'))return;s=defaults();messages=[];$('log').replaceChildren();notice('New game started.');hub();}
 
 const TUTORIAL_KEY='natalijaverse_v4_tutorial_done';
@@ -430,10 +692,15 @@ function tutorialScreen(){
  ['Practice: Dodge','The Teacher prepares Detention Slam, a HEAVY attack. Dodge completely avoids heavy attacks. Guard reduces other damage by 70%.',[['Dodge Detention Slam','tutorialAction','dodge']]],
  ['Practice: Heal','Practice HP: '+practiceHP+'/100. The training room simulates damage so you can learn to heal. First Aid Kits restore up to 40 HP, and using one takes a turn.',[['Use practice First Aid Kit','tutorialAction','heal']]],
  ['Practice: Finish the Fight','Practice Teacher HP: '+practiceEnemy+'/100. Use a Chicken Bake Strike to finish this demonstration. In real battles it consumes one Chicken Bake.',[['Chicken Bake Strike','tutorialAction','finish']]],
- ['Paradox Puzzles','Six puzzles unlock as you defeat bosses. Wrong answers cost 5 Logic, but you can retry. Solving all six and defeating all five bosses unlocks the True Ending.',[['Return to Hub','tutorialAction','complete']]]
+ ['Paradox Puzzles','Six puzzles unlock as you defeat bosses. Wrong answers cost 5 Logic, but you can retry. Solving all six and defeating all five bosses unlocks the True Ending.',[['Explore new features','tutorialAction','next']]]
+ ,['Explore School','LEON: From the Hub, choose Explore School to visit the Hallway, Library, Cafeteria and Training Room. Return to the School Map whenever you need another location.',[['Next: Side Quests','tutorialAction','next'],['Back','tutorialAction','back']]],
+ ['Side Quests and Consequences','LEON: Look for side quests in school rooms. Some decisions permanently change what you see there. Completed quests leave the room, but your choices remain recorded.',[['Next: Relationships','tutorialAction','next'],['Back','tutorialAction','back']]],
+ ['Relationships','LEON: Talk with Leon, Reading Ian, Adam and Badam. Friendship milestones at 10, 20 and 30 points unlock quests and special interactions. Check Relationships from the Hub.',[['Next: School Schedule','tutorialAction','next'],['Back','tutorialAction','back']]],
+ ['School Periods and Weather','LEON: Morning, Lunch and Afternoon each last five real-world minutes. The two icons above the game show the period and weather. NPCs follow schedules, and their conversations can react to weather.',[['Next: School Chronicle','tutorialAction','next'],['Back','tutorialAction','back']]],
+ ['School Chronicle','LEON: Open School Chronicle from the top bar to review decisions, consequences and location stories. Your next real objective is still the Teacher. You can explore at your own pace.',[['Finish Tutorial','tutorialAction','complete'],['Back','tutorialAction','back']]]
  ];
- const [title,text,buttons]=steps[tutorialStep]||steps[0];show('Tutorial '+(tutorialStep+1)+'/9: '+title,text,buttons);if(tutorialStep>=1){formatDialogueScene();addCharacterSymbol(tutorialStep<=3||tutorialStep===8?'leon':'teacher');}
- const game=$('game');game.classList.add('tutorial-transition');const heading=game.querySelector('h2');if(heading){const progress=document.createElement('div');progress.className='tutorial-progress';progress.setAttribute('aria-label','Tutorial progress');progress.textContent='LESSON '+(tutorialStep+1)+' OF 9';const bar=document.createElement('progress');bar.max=9;bar.value=tutorialStep+1;progress.append(bar);heading.after(progress);}
+ const [title,text,buttons]=steps[tutorialStep]||steps[0];show('Tutorial '+(tutorialStep+1)+'/14: '+title,text,buttons);if(tutorialStep>=1){formatDialogueScene();addCharacterSymbol(tutorialStep<=3||tutorialStep>=8?'leon':'teacher');}
+ const game=$('game');game.classList.add('tutorial-transition');const heading=game.querySelector('h2');if(heading){const progress=document.createElement('div');progress.className='tutorial-progress';progress.setAttribute('aria-label','Tutorial progress');progress.textContent='LESSON '+(tutorialStep+1)+' OF 14';const bar=document.createElement('progress');bar.max=14;bar.value=tutorialStep+1;progress.append(bar);heading.after(progress);}
  if(tutorialStep===2){const cards=document.createElement('section');cards.className='tutorial-shop-cards';cards.setAttribute('aria-label','Practice shop items');for(const [name,detail] of [['First Aid Kit','Restores up to 40 HP'],['Chicken Bake','Powers a special attack'],['Homework Pass','Blocks one enemy hit']]){const card=document.createElement('article');const label=document.createElement('strong');label.textContent=name;const info=document.createElement('small');info.textContent=detail;card.append(label,info);cards.append(card);}const panel=game.querySelector('.dialogue-scene');if(panel)panel.after(cards);}
  
 }
@@ -445,11 +712,426 @@ function tutorialAction(action){
  if(action==='dodge'&&tutorialStep===5){practiceHP=50;tutorialStep++;return tutorialScreen();}
  if(action==='heal'&&tutorialStep===6&&tutorialKit){practiceHP=Math.min(100,practiceHP+40);tutorialKit=false;practiceEnemy=40;tutorialStep++;return tutorialScreen();}
  if(action==='finish'&&tutorialStep===7){practiceEnemy=0;tutorialStep++;return tutorialScreen();}
- if(action==='next'&&[0,1,3].includes(tutorialStep)){tutorialStep++;return tutorialScreen();}
+ if(action==='back'&&tutorialStep>=10&&tutorialStep<=13){tutorialStep--;return tutorialScreen();}
+ if(action==='next'&&([0,1,3,8,9,10,11,12].includes(tutorialStep))){tutorialStep++;return tutorialScreen();}
 }
 function help(){show('Help and Controls','GOAL: Defeat five bosses and solve six puzzles. NAVIGATION: Hub > Continue Main Quest for your next boss. SHOP: Buy First Aid Kits (40 HP) before fights. COMBAT: Attack to deal damage; Guard reduces incoming damage by 70%; Dodge avoids heavy attacks; Homework Pass blocks a hit. PUZZLES: Solve them for secret endings. ENDINGS: Training and Endings > Escape Hatch. Your existing game progress is saved automatically. WARNING: Training Pressure 100, Teacher Confusion 200, or Mewing 150 automatically triggers a forced ending.',[['Replay Tutorial','tutorial'],['Return to Hub','hub']]);}
 
-const actions={tutorial,tutorialAction,teacherChoice,consequenceChoice,garyChoice,help,defend,puzzles,puzzle,answer,hub,mirror,identity,npcs,npc,talk,give,borrow,debate,fund,shop,shopTalk,buy,inventory,training,train,stage,fight,attack,heal,pass,retreat,escape,end,achievements,save,sheet,import:importSave,restart};
+
+// Alpha 3.0: isolated optional encounter; main storyline boss and progress remain untouched.
+function alpha3Arena(){
+ if(s.activeConsequence||s.teacherEventActive||s.garyInspectionActive)return hub();
+ if(s.alpha3TeacherDefeated)return show('Optional Boss Arena','Substitute Teacher defeated. The rulebook has finally stopped changing.',[['Return to Hub','hub']]);
+ if(!s.alpha3Fight)return show('Optional Boss Arena','SUBSTITUTE TEACHER | 180 HP. Every third turn, the rules change. Guard reduces damage, and First Aid Kits restore 40 HP. Your normal HP and inventory are used. Defeat grants 60 Gold once.',[['Begin Challenge','alpha3Start'],['Return to Hub','hub']]);
+ const f=s.alpha3Fight,rule=['Normal lesson','Strict grading: attacks weakened','Defensive lesson: Guard reinforced'][f.rule];
+ show('Substitute Teacher','Boss HP: '+f.hp+'/180 | Your HP: '+s.hp+'/'+s.maxHp+' | '+rule+' | Turn '+(f.turn+1)+'\n'+(f.message||'The teacher opens the rulebook.'),[['Attack','alpha3Action','attack'],['Guard','alpha3Action','guard'],['Use First Aid Kit ('+(s.inventory['First Aid Kit']||0)+')','alpha3Action','heal'],['Retreat to Hub','alpha3Action','retreat']]);
+ const controls=$('game').querySelector('.actions');if(controls){controls.classList.add('alpha3-controls');controls.setAttribute('aria-label','Substitute Teacher combat actions');}
+}
+function alpha3Start(){if(s.alpha3TeacherDefeated)return alpha3Arena();s.alpha3Fight={hp:180,turn:0,rule:0,message:'The substitute demands a practical exam.'};persist();alpha3Arena();}
+function alpha3Action(action){
+ const f=s.alpha3Fight;if(!f)return alpha3Arena();
+ if(action==='retreat'){s.alpha3Fight=null;persist();return hub();}
+ let guard=false,msg='';
+ if(action==='attack'){const damage=f.rule===1?12:24;f.hp=Math.max(0,f.hp-damage);msg='You dealt '+damage+' damage.';}
+ else if(action==='guard'){guard=true;msg='You brace for the next lesson.';}
+ else if(action==='heal'){if(!(s.inventory['First Aid Kit']>0)){f.message='You have no First Aid Kits.';return alpha3Arena();}s.inventory['First Aid Kit']--;s.hp=Math.min(s.maxHp,s.hp+40);msg='You used a First Aid Kit.';}
+ else return alpha3Arena();
+ if(f.hp===0){s.alpha3TeacherDefeated=true;s.alpha3Fight=null;s.gold+=60;persist();return show('CHALLENGE COMPLETE','The Substitute Teacher is defeated. You earned 60 Gold. This reward cannot be claimed again.',[['Return to Hub','hub']]);}
+ const incoming=guard?(f.rule===2?3:5):15;s.hp=Math.max(0,s.hp-incoming);
+ if(s.hp===0){s.hp=1;s.alpha3Fight=null;persist();return show('CHALLENGE FAILED','The Substitute Teacher wins this round. You escaped with 1 HP. Restock before trying again.',[['Return to Hub','hub']]);}
+ f.turn++;if(f.turn%3===0){f.rule=(f.rule+1)%3;msg+=' The classroom rules have changed!';}
+ f.message=msg+' The substitute dealt '+incoming+' damage.';persist();alpha3Arena();
+}
+
+
+// Alpha 4.0: relationship milestones are informational until character quests arrive.
+const relationshipMilestones=[10,20,30];
+const relationshipCharacters=[['leon','Leon','Navigation hints','Forgotten shortcut',"The Guide's Promise"],['ian','Reading Ian','Unfinished chapter','Forbidden shelf','The Last Page'],['adam','Adam','Suspicious evidence','Chair investigation','Final accusation'],['badam','Badam','Strange machine','Chaos experiment','Greatest idea']];
+function relationshipJournal(){
+ show('Character Relationships','Relationship milestones unlock character quests. All four characters have playable relationship challenges.',[['Return to Hub','hub']]);
+ const root=$('game'),actions=root.querySelector('.actions'),grid=document.createElement('div');grid.className='relationship-grid';
+ for(const [id,name,a,b,c] of relationshipCharacters){
+  const points=Math.max(0,Number(s[id])||0),next=relationshipMilestones.find(n=>points<n),card=document.createElement('section');card.className='relationship-card';
+  const title=document.createElement('h3');title.textContent=name+' | '+points+' points';card.append(title);
+  const bar=document.createElement('progress');bar.max=30;bar.value=Math.min(30,points);bar.setAttribute('aria-label',name+' relationship progress');card.append(bar);
+  const status=document.createElement('p');status.textContent=next?'Next milestone: '+next+' points ('+Math.max(0,next-points)+' remaining)':'All three milestone thresholds reached';card.append(status);
+  for(const [i,label] of [a,b,c].entries()){const p=document.createElement('p');const n=relationshipMilestones[i];p.textContent=(points>=n?'THRESHOLD REACHED':'LOCKED')+' | '+n+' points: '+label+' (quest coming soon)';card.append(p);}
+  if(id==='leon'){const b=document.createElement('button');b.textContent='OPEN LEON QUESTS';b.dataset.action='leonQuests';card.append(b);}
+  if(id==='ian'){const b=document.createElement('button');b.textContent='OPEN IAN QUESTS';b.dataset.action='ianQuests';card.append(b);}
+  if(id==='adam'){const b=document.createElement('button');b.textContent='OPEN ADAM QUESTS';b.dataset.action='adamQuests';card.append(b);}
+  if(id==='badam'){const b=document.createElement('button');b.textContent='OPEN BADAM QUESTS';b.dataset.action='badamQuests';card.append(b);}
+  grid.append(card);
+ }
+ root.insertBefore(grid,actions);
+ const group=document.createElement('button');group.textContent='OPEN GROUP EVENTS';group.dataset.action='groupEvents';root.insertBefore(group,actions);
+}
+
+
+// Alpha 4.1: Leon quest state is additive and persists through the normal save.
+function leonData(){if(!s.leonQuests||typeof s.leonQuests!=='object')s.leonQuests={};return s.leonQuests;}
+function leonQuests(){
+ const q=leonData(),options=[];
+ for(const [n,name] of [[10,'The Missing Map'],[20,'The Forgotten Shortcut'],[30,"The Guide's Promise"]]){
+  if(q['done'+n])continue;
+  if(s.leon<n)options.push([name+' (requires '+n+' Leon points)','leonLocked',String(n)]);
+  else if(n===20&&!q.done10||n===30&&!q.done20)options.push([name+' (complete earlier quest first)','leonLocked','earlier']);
+  else options.push([name+' - START','leonQuest',String(n)]);
+ }
+ if(!options.length)options.push(['All Leon quests completed','relationshipJournal']);
+ options.push(['Back to Relationships','relationshipJournal']);
+ show('Leon: Relationship Quests','Leon relationship: '+s.leon+' points. Finished: '+[10,20,30].filter(n=>q['done'+n]).length+'/3.\n'+(q.finalChoice?'Final decision: '+q.finalChoice:'Choose a challenge below.'),options);
+}
+function leonLocked(){return leonQuests();}
+function leonQuest(value){
+ const n=Number(value),q=leonData();if(![10,20,30].includes(n)||s.leon<n||q['done'+n]||(n===20&&!q.done10)||(n===30&&!q.done20))return leonQuests();
+ if(n===10){const step=q.mapStep||0;const prompts=['Leon: The hallway markings contradict my map. Where should we look first?','Leon: The Library sign points the wrong way. What should we inspect?','Leon: The Training Room door seems to move. How do we check it?'];const opts=[['Inspect the numbered lockers','correct'],['Ignore the hallway','wrong']];const choices=step===0?opts:step===1?[['Compare the Library book index','correct'],['Follow a random arrow','wrong']]:[['Check the Training Room floor markings','correct'],['Force the door open','wrong']];return show('The Missing Map',prompts[step]+'\nClues found: '+step+'/3',choices.map(([label,a])=>[label,'leonMapStep',a]).concat([['Back','leonQuests']]));}
+ if(n===20)return show('The Forgotten Shortcut','Leon: Three signs form a safe route. Which sequence follows the school map?',[['Hallway > Library > Training Room','leonShortcut','correct'],['Training Room > Hallway > Library','leonShortcut','wrong'],['Cafeteria > Training Room > Hallway','leonShortcut','wrong'],['Back','leonQuests']]);
+ return show("The Guide's Promise",'Leon: A strange route has appeared. Do you trust my directions or investigate independently?',[['Trust Leon','leonFinal','trust'],['Investigate independently','leonFinal','investigate'],['Back','leonQuests']]);
+}
+function leonMapStep(v){const q=leonData();if(s.leon<10||q.done10)return leonQuests();if(v!=='correct')return show('Map Clue','That choice reveals no reliable clue. Leon asks you to reconsider.',[['Try again','leonQuest','10']]);q.mapStep=(q.mapStep||0)+1;if(q.mapStep>=3){q.done10=true;q.mapStep=3;s.logic+=5;persist();return show('QUEST COMPLETE: THE MISSING MAP','Three clues recovered. Leon has marked a reliable route. Reward: +5 Logic. The navigation hint is now recorded in Relationships.',[['Continue','leonQuests']]);}persist();return leonQuest('10');}
+function leonShortcut(v){const q=leonData();if(s.leon<20||!q.done10||q.done20)return leonQuests();if(v!=='correct')return show('Shortcut Puzzle','That sequence leads to a dead end. Leon points back to the map.',[['Try again','leonQuest','20']]);q.done20=true;s.gold+=15;persist();return show('QUEST COMPLETE: THE FORGOTTEN SHORTCUT','The route is verified. A shortcut clue is now recorded with Leon. Reward: 15 Gold.',[['Continue','leonQuests']]);}
+function leonFinal(v){const q=leonData();if(s.leon<30||!q.done20||q.done30||!['trust','investigate'].includes(v))return leonQuests();q.done30=true;q.finalChoice=v==='trust'?'Trusted Leon':'Investigated independently';s.logic+=10;persist();return show("QUEST COMPLETE: THE GUIDE'S PROMISE",q.finalChoice+'. Leon remembers your decision. Reward: +10 Logic.',[['Continue','leonQuests']]);}
+
+
+// Alpha 4.2: Ian's relationship quests, saved alongside existing progression.
+function ianData(){if(!s.ianQuests||typeof s.ianQuests!=='object')s.ianQuests={};return s.ianQuests;}
+function ianQuests(){
+ const q=ianData(),buttons=[];
+ for(const [n,name] of [[10,'The Unfinished Chapter'],[20,'The Forbidden Shelf'],[30,'The Last Page']]){
+  if(q['done'+n])continue;
+  if((Number(s.ian)||0)<n)buttons.push([name+' | LOCKED ('+n+' points)','ianQuests']);
+  else if((n===20&&!q.done10)||(n===30&&!q.done20))buttons.push([name+' | Complete earlier quest first','ianQuests']);
+  else buttons.push([name+' | START','ianQuest',String(n)]);
+ }
+ if(q.done10)buttons.push(['Unfinished Chapter | Completed','ianQuests']);
+ if(q.done20)buttons.push(['Forbidden Shelf | Discovered','ianShelf']);
+ if(q.done30)buttons.push(['The Last Page | '+q.finalChoice,'ianQuests']);
+ buttons.push(['Back to Relationships','relationshipJournal']);
+ return show('Reading Ian: Relationship Quests','Explore the Library mysteries. Relationship milestones: 10, 20 and 30 points.',buttons);
+}
+function ianQuest(v){
+ const n=Number(v),q=ianData();if(![10,20,30].includes(n)||(Number(s.ian)||0)<n||q['done'+n]||(n===20&&!q.done10)||(n===30&&!q.done20))return ianQuests();
+ if(n===10)return show('The Unfinished Chapter','Ian: If every book on this shelf is misplaced, and this book is on the shelf, what follows?', [['This book is misplaced','ianChapter','correct'],['This book must be correctly placed','ianChapter','wrong'],['Back','ianQuests']]);
+ if(n===20){const clues=['The first volume says: Seek the book that remembers yesterday.','The second volume says: The locked shelf opens only when the index is read backwards.','The third volume says: Knowledge kept in darkness can still change the school.'];const step=Math.min(2,q.shelfStep||0);return show('The Forbidden Shelf','Ian: Examine all three unusual books.\n'+clues[step]+'\nBooks examined: '+step+'/3', [['Examine this book','ianShelfStep','next'],['Back','ianQuests']]);}
+ return show('The Last Page','Ian: This page could reveal a dangerous secret. Should we preserve it or seal it away?', [['Preserve the knowledge','ianLastPage','preserve'],['Destroy the dangerous page','ianLastPage','destroy'],['Back','ianQuests']]);
+}
+function ianChapter(v){const q=ianData();if((Number(s.ian)||0)<10||q.done10)return ianQuests();if(v!=='correct')return show('Not Quite','Ian: Read the statement carefully and try again.',[['Retry','ianQuest','10']]);q.done10=true;s.logic+=10;persist();return show('QUEST COMPLETE: THE UNFINISHED CHAPTER','The paradox is solved. Reward: +10 Logic.',[['Continue','ianQuests']]);}
+function ianShelfStep(){const q=ianData();if((Number(s.ian)||0)<20||!q.done10||q.done20)return ianQuests();q.shelfStep=(q.shelfStep||0)+1;if(q.shelfStep>=3){q.done20=true;persist();return show('QUEST COMPLETE: THE FORBIDDEN SHELF','Three books examined. The hidden Library shelf is now accessible as an interaction.',[['Continue','ianQuests']]);}persist();return ianQuest('20');}
+function ianShelf(){const q=ianData();if(!q.done20)return ianQuests();return show('Forbidden Shelf','The three books remain on display: a memory of yesterday, a reversed index and a warning about dangerous knowledge.'+(q.done30?'\nFinal decision: '+q.finalChoice+'.':''),[['Return to Library','schoolRoom','library'],['Back to Ian Quests','ianQuests']]);}
+function ianLastPage(v){const q=ianData();if((Number(s.ian)||0)<30||!q.done20||q.done30||!['preserve','destroy'].includes(v))return ianQuests();q.done30=true;q.finalChoice=v==='preserve'?'Preserved the forbidden page':'Destroyed the dangerous page';persist();return show('QUEST COMPLETE: THE LAST PAGE',q.finalChoice+'. The Library now reflects your choice, and Ian remembers it.',[['Continue','ianQuests']]);}
+
+const originalSchoolRoom=schoolRoom;schoolRoom=function(id){const result=originalSchoolRoom(id);if(id==='library'&&ianData().done20){const root=document.getElementById('game');const b=document.createElement('button');b.textContent='EXAMINE FORBIDDEN SHELF';b.dataset.action='ianShelf';root.append(b);if(ianData().done30){const p=document.createElement('p');p.className='relationship-card';p.textContent=ianData().finalChoice==='Preserved the forbidden page'?'THE SCHOOL HAS CHANGED: A restored forbidden book is displayed in the Library.':'THE SCHOOL HAS CHANGED: A sealed display marks where the dangerous page was destroyed.';root.append(p);}}return result;};
+
+// Alpha 4.3: Adam's investigation, independent of the existing Cheating Chair side quest.
+function adamData(){if(!s.adamQuests||typeof s.adamQuests!=='object')s.adamQuests={};return s.adamQuests;}
+function adamQuests(){const q=adamData(),opts=[];for(const [n,name] of [[10,'Suspicious Evidence'],[20,'The Chair Returns'],[30,'The Final Accusation']]){if(q['done'+n])continue;if((Number(s.adam)||0)<n)opts.push([name+' | LOCKED: '+n+' points','adamQuests']);else if(n===20&&!q.done10||n===30&&!q.done20)opts.push([name+' | Finish previous investigation','adamQuests']);else opts.push([name+' | START','adamQuest',String(n)]);}if(q.done10)opts.push(['Evidence identified | Completed','adamQuests']);if(q.done20)opts.push(['Inspect chair evidence','adamEvidence']);if(q.done30)opts.push(['Final decision: '+q.finalChoice,'adamQuests']);opts.push(['Back to Relationships','relationshipJournal']);return show('Adam: The Chair Conspiracy','Investigate evidence, track the chair and decide what the school should know.',opts);}
+function adamQuest(v){const n=Number(v),q=adamData();if(![10,20,30].includes(n)||(Number(s.adam)||0)<n||q['done'+n]||(n===20&&!q.done10)||(n===30&&!q.done20))return adamQuests();if(n===10)return show('Suspicious Evidence','Adam: Three clues were found: a timetable dated tomorrow, a scratched chair leg and a note signed by nobody. Which is physical evidence that the chair moved?', [['The scratched chair leg','adamClue','correct'],['The unsigned note','adamClue','wrong'],['The future timetable','adamClue','wrong'],['Back','adamQuests']]);if(n===20){const steps=['Examine the scrape marks by the Hallway lockers.','Compare the chair footprints with the Library floor.','Check the Training Room for matching paint.'];return show('The Chair Returns','Adam: '+steps[Math.min(q.step||0,2)]+'\nClues examined: '+(q.step||0)+'/3', [['Investigate clue','adamTrack','next'],['Back','adamQuests']]);}return show('The Final Accusation','Adam: We have the evidence. Should we expose the chair conspiracy or protect the evidence?', [['Expose the conspiracy','adamFinal','expose'],['Protect the evidence','adamFinal','protect'],['Back','adamQuests']]);}
+function adamClue(v){const q=adamData();if((Number(s.adam)||0)<10||q.done10)return adamQuests();if(v!=='correct')return show('Unreliable Evidence','Adam: That does not prove the chair moved. Try another clue.',[['Retry','adamQuest','10']]);q.done10=true;s.gold+=15;persist();return show('QUEST COMPLETE: SUSPICIOUS EVIDENCE','Adam confirms the chair moved. Reward: 15 Gold.',[['Continue','adamQuests']]);}
+function adamTrack(){const q=adamData();if((Number(s.adam)||0)<20||!q.done10||q.done20)return adamQuests();q.step=(q.step||0)+1;if(q.step>=3){q.done20=true;persist();return show('QUEST COMPLETE: THE CHAIR RETURNS','Three clues recovered. You can now inspect the chair evidence in the Hallway.',[['Continue','adamQuests']]);}persist();return adamQuest('20');}
+function adamEvidence(){const q=adamData();if(!q.done20)return adamQuests();return show('Chair Evidence','Scrape marks, unusual footprints and matching paint confirm that the chair has been moving. '+(q.done30?'Adam chose: '+q.finalChoice+'.':''),[['Return to Hallway','schoolRoom','hallway'],['Back to Adam Quests','adamQuests']]);}
+function adamFinal(v){const q=adamData();if((Number(s.adam)||0)<30||!q.done20||q.done30||!['expose','protect'].includes(v))return adamQuests();q.done30=true;q.finalChoice=v==='expose'?'Exposed the conspiracy':'Protected the evidence';persist();return show('QUEST COMPLETE: THE FINAL ACCUSATION',q.finalChoice+'. A lasting change is now visible in the Hallway.',[['Continue','adamQuests']]);}
+
+const previousSchoolRoom=schoolRoom;schoolRoom=function(id){const result=previousSchoolRoom(id);if(id==='hallway'&&adamData().done20){const root=document.getElementById('game');const b=document.createElement('button');b.textContent='INSPECT CHAIR EVIDENCE';b.dataset.action='adamEvidence';root.append(b);if(adamData().done30){const p=document.createElement('p');p.className='relationship-card';p.textContent=adamData().finalChoice==='Exposed the conspiracy'?'THE SCHOOL HAS CHANGED: Adam posted a public investigation notice.':'THE SCHOOL HAS CHANGED: A locked evidence box is hidden beside the lockers.';root.append(p);}}return result;};
+
+// Alpha 4.4: Badam's relationship quests, additive save state.
+function badamData(){if(!s.badamQuests||typeof s.badamQuests!=='object')s.badamQuests={};return s.badamQuests;}
+function badamQuests(){const q=badamData(),opts=[];for(const [n,name] of [[10,'The Strange Machine'],[20,'The Chaos Experiment'],[30,"Badam's Greatest Idea"]]){if(q['done'+n])continue;if((Number(s.badam)||0)<n)opts.push([name+' | LOCKED: '+n+' points','badamQuests']);else if(n===20&&!q.done10||n===30&&!q.done20)opts.push([name+' | Finish previous quest','badamQuests']);else opts.push([name+' | START','badamQuest',String(n)]);}if(q.done10)opts.push(['Strange Machine | Completed','badamQuests']);if(q.done20)opts.push(['Inspect chaos machine','badamMachine']);if(q.done30)opts.push(['Final decision: '+q.finalChoice,'badamQuests']);opts.push(['Back to Relationships','relationshipJournal']);return show('Badam: Controlled Chaos','Repair a strange machine, balance an experiment and choose its future.',opts);}
+function badamQuest(v){const n=Number(v),q=badamData();if(![10,20,30].includes(n)||(Number(s.badam)||0)<n||q['done'+n]||(n===20&&!q.done10)||(n===30&&!q.done20))return badamQuests();if(n===10)return show('The Strange Machine','Badam: The machine is overheating. Which component will safely disperse its energy?', [['Install the cooling coil','badamRepair','coil'],['Install a second power cell','badamRepair','cell'],['Back','badamQuests']]);if(n===20)return show('The Chaos Experiment','Badam: Adjust three settings. Stability '+(q.stability||0)+'/3. Choose the safe setting at each stage.',(q.stability||0)===0?[['Lower the voltage','badamSetting','safe'],['Overload the voltage','badamSetting','unsafe'],['Back','badamQuests']]:(q.stability||0)===1?[['Engage containment','badamSetting','safe'],['Remove containment','badamSetting','unsafe'],['Back','badamQuests']]:[['Release pressure slowly','badamSetting','safe'],['Release it all at once','badamSetting','unsafe'],['Back','badamQuests']]);return show("Badam's Greatest Idea",'Badam: The machine is ready. Stabilise it for the school or release its strange energy?', [['Stabilise the invention','badamFinal','stabilise'],['Release its energy','badamFinal','release'],['Back','badamQuests']]);}
+function badamRepair(v){const q=badamData();if((Number(s.badam)||0)<10||q.done10)return badamQuests();if(v!=='coil')return show('Machine Overheated','Badam: More power made it worse. Try the cooling system.',[['Try again','badamQuest','10']]);q.done10=true;s.mewing+=10;persist();return show('QUEST COMPLETE: THE STRANGE MACHINE','The cooling coil works. Reward: +10 Mewing.',[['Continue','badamQuests']]);}
+function badamSetting(v){const q=badamData();if((Number(s.badam)||0)<20||!q.done10||q.done20)return badamQuests();if(v!=='safe')return show('Unstable Experiment','The machine rattles but stays intact. Choose a safer setting.',[['Try again','badamQuest','20']]);q.stability=(q.stability||0)+1;if(q.stability>=3){q.done20=true;persist();return show('QUEST COMPLETE: THE CHAOS EXPERIMENT','The experiment is controlled. A new machine interaction is available in the Training Room.',[['Continue','badamQuests']]);}persist();return badamQuest('20');}
+function badamMachine(){const q=badamData();if(!q.done20)return badamQuests();return show('Chaos Machine','A repaired machine hums in the Training Room. Its gauges record the experiment.'+(q.done30?' Final outcome: '+q.finalChoice+'.':''),[['Return to Training Room','schoolRoom','trainingRoom'],['Back to Badam Quests','badamQuests']]);}
+function badamFinal(v){const q=badamData();if((Number(s.badam)||0)<30||!q.done20||q.done30||!['stabilise','release'].includes(v))return badamQuests();q.done30=true;q.finalChoice=v==='stabilise'?'Stabilised the invention':'Released its energy';persist();return show("QUEST COMPLETE: BADAM'S GREATEST IDEA",q.finalChoice+'. The Training Room now visibly reflects the decision.',[['Continue','badamQuests']]);}
+const earlierSchoolRoom=schoolRoom;schoolRoom=function(id){const result=earlierSchoolRoom(id);if(id==='trainingRoom'&&badamData().done20){const root=document.getElementById('game');const b=document.createElement('button');b.textContent='INSPECT CHAOS MACHINE';b.dataset.action='badamMachine';root.append(b);if(badamData().done30){const p=document.createElement('p');p.className='relationship-card';p.textContent=badamData().finalChoice==='Stabilised the invention'?'THE SCHOOL HAS CHANGED: The machine now glows with a steady safety light.':'THE SCHOOL HAS CHANGED: A crackling energy mark surrounds the machine.';root.append(p);}}return result;};
+
+
+// Alpha 4.5: optional group events, one-time outcomes and rewards.
+const groupDefs={map:{name:'The Impossible Map',people:'Leon + Reading Ian',need:[['leon',20],['ian',20]],reward:'10 Logic'},chair:{name:'The Great Chair Debate',people:'Adam + Badam',need:[['adam',20],['badam',20]],reward:'20 Gold'},shortcut:{name:'The Unsafe Shortcut',people:'Leon + Badam',need:[['leon',30],['badam',20]],reward:'5 Logic'}};
+function groupData(){if(!s.groupEvents||typeof s.groupEvents!=='object')s.groupEvents={};return s.groupEvents;}
+function groupEvents(){const state=groupData(),opts=[];for(const [id,d] of Object.entries(groupDefs)){const missing=d.need.filter(([k,n])=>(Number(s[k])||0)<n).map(([k,n])=>k+' '+n);opts.push([d.name+' | '+d.people+' | '+(state[id]?'COMPLETED: '+state[id]:missing.length?'LOCKED: '+missing.join(', '):'AVAILABLE'),missing.length||state[id]?'groupEvents':'groupStart',id]);}opts.push(['Back to Relationships','relationshipJournal']);return show('Group Events','Build relationships to unlock joint investigations. Completed events cannot be replayed for rewards.',opts);}
+function groupStart(id){const d=groupDefs[id],state=groupData();if(!d||state[id]||d.need.some(([k,n])=>(Number(s[k])||0)<n))return groupEvents();if(id==='map')return show('The Impossible Map','Leon: This corridor is on no map. Ian: The index insists it exists. Which clue should we trust?', [['Compare the map with the book index','groupFinish','map:compare'],['Follow the moving arrow','groupWrong','map'],['Back','groupEvents']]);if(id==='chair')return show('The Great Chair Debate','Adam: The chair moved. Badam: My machine did not do it. What evidence settles their argument?', [['Compare the chair scratches with machine marks','groupFinish','chair:compare'],['Blame Badam immediately','groupWrong','chair'],['Back','groupEvents']]);return show('The Unsafe Shortcut','Leon: This route is untested. Badam: The machine can power it. Choose a safe approach.', [['Test and stabilise the route','groupFinish','shortcut:stabilise'],['Take the risky shortcut','groupFinish','shortcut:risk'],['Back','groupEvents']]);}
+function groupWrong(id){if(!groupDefs[id])return groupEvents();return show('Clue Reconsidered','The group disagrees. Examine the evidence before deciding.',[['Try again','groupStart',id],['Back','groupEvents']]);}
+function groupFinish(v){const [id,choice]=String(v||'').split(':'),d=groupDefs[id],state=groupData();if(!d||state[id]||d.need.some(([k,n])=>(Number(s[k])||0)<n)||!({map:['compare'],chair:['compare'],shortcut:['stabilise','risk']}[id]||[]).includes(choice))return groupEvents();state[id]=choice;if(id==='map')s.logic+=10;if(id==='chair')s.gold+=20;if(id==='shortcut')s.logic+=5;persist();const consequence=id==='map'?'A corrected route is now marked in the Library.':id==='chair'?'The Hallway displays the joint chair investigation.':choice==='risk'?'An unstable shortcut warning appears in the Training Room.':'A stabilised shortcut diagram appears in the Training Room.';return show('GROUP EVENT COMPLETE: '+d.name,'Reward: '+d.reward+'. THE SCHOOL HAS CHANGED: '+consequence,[['Continue','groupEvents']]);}
+const groupSchoolRoom=schoolRoom;schoolRoom=function(id){const result=groupSchoolRoom(id),q=groupData(),lines=[];if(id==='library'&&q.map)lines.push('GROUP CONSEQUENCE: Leon and Ian marked a corrected route in the Library.');if(id==='hallway'&&q.chair)lines.push('GROUP CONSEQUENCE: Adam and Badam posted their joint chair investigation.');if(id==='trainingRoom'&&q.shortcut)lines.push(q.shortcut==='risk'?'GROUP CONSEQUENCE: The unsafe shortcut has a warning sign.':'GROUP CONSEQUENCE: A stabilised shortcut diagram is displayed.');if(lines.length){const root=document.getElementById('game');for(const line of lines){const p=document.createElement('p');p.className='relationship-card';p.textContent=line;root.append(p);}}return result;};
+
+
+// Alpha 4.6: reactions derived from existing saved outcomes, no duplicate relationship gains.
+function relationshipReactions(n){const out=[],g=s.groupEvents||{};const l=s.leonQuests||{},i=s.ianQuests||{},a=s.adamQuests||{},b=s.badamQuests||{};
+ if(n==='leon'){
+  if(l.done10)out.push('Leon: The recovered map clues still point toward the Training Room.');
+  if(l.done20)out.push('Leon: That forgotten shortcut is real, even if it is not safe to travel yet.');
+  if(l.done30)out.push(l.finalChoice==='Trusted Leon'?'Leon: You trusted my directions. I will remember that.':'Leon: You checked the route yourself. That was a sensible decision.');
+  if(g.map)out.push('Leon: Ian and I finally agree on where the impossible corridor leads.');
+  if(g.shortcut)out.push(g.shortcut==='risk'?'Leon: I still worry about the risky shortcut we tested.':'Leon: The stabilised route is much safer now.');
+ }
+ if(n==='ian'){
+  if(i.done10)out.push('Ian: You solved the unfinished chapter. The answer was hidden in plain sight.');
+  if(i.done20)out.push('Ian: The forbidden shelf is open. Please handle those three volumes carefully.');
+  if(i.done30)out.push(i.finalChoice==='Preserved the forbidden page'?'Ian: I am glad the forbidden page was preserved.':'Ian: The dangerous page is gone. I hope that was the right choice.');
+  if(g.map)out.push('Ian: Leon has finally accepted that my index describes a real corridor.');
+ }
+ if(n==='adam'){
+  if(a.done10)out.push('Adam: The scratches were evidence. I knew the chair was moving.');
+  if(a.done20)out.push('Adam: Those three clues prove the chair was somewhere it should not be.');
+  if(a.done30)out.push(a.finalChoice==='Exposed the conspiracy'?'Adam: Everyone can read the notice now. The chair has been exposed.':'Adam: The evidence is safe in its box. Not everyone needs to see it.');
+  if(g.chair)out.push('Adam: Badam and I compared the marks. We finally have a shared theory.');
+ }
+ if(n==='badam'){
+  if(b.done10)out.push('Badam: The cooling coil worked. I am calling that a scientific victory.');
+  if(b.done20)out.push('Badam: Three stable settings! My chaos machine is almost respectable.');
+  if(b.done30)out.push(b.finalChoice==='Stabilised the invention'?'Badam: The safety light is boring, but impressive.':'Badam: That energy mark is magnificent. Please do not tell Gary.');
+  if(g.chair)out.push('Badam: Adam and I investigated the chair together. I deny everything else.');
+  if(g.shortcut)out.push(g.shortcut==='risk'?'Badam: That shortcut was risky. I loved the experiment.':'Badam: We stabilised the shortcut. Leon looked relieved.');
+ }
+ return out;
+}
+function addRelationshipReaction(n){const lines=relationshipReactions(n);if(!lines.length)return;const root=document.getElementById('game');if(!root)return;const index=Math.max(0,(Number(s[n])||0)-1)%lines.length;const p=document.createElement('p');p.className='relationship-card';p.setAttribute('aria-live','polite');p.textContent='RELATIONSHIP MEMORY: '+lines[index];const actions=root.querySelector('.actions');if(actions)root.insertBefore(p,actions);else root.append(p);}
+const baseNpc=npc;npc=function(n){const result=baseNpc(n);if(['leon','ian','adam','badam'].includes(n))addRelationshipReaction(n);return result;};
+const baseTalk=talk;talk=function(n){const result=baseTalk(n);if(['leon','ian','adam','badam'].includes(n))addRelationshipReaction(n);return result;};
+
+
+  // Alpha 5.0: optional, persistent school incidents. No random save mutations.
+  const dynamicEvents={
+    hallway:{name:'The Wandering Noticeboard',intro:'A noticeboard has rolled across the corridor, blocking a route.',choices:[['Secure the board','The board is fastened beside the lockers. A clear passage remains.'],['Follow its trail','A trail of paper arrows now marks the corridor.']]},
+    library:{name:'The Whispering Shelves',intro:'A row of books begins swapping places while Ian is distracted.',choices:[['Restore the order','The shelves settle into a neat, numbered arrangement.'],['Record the pattern','A chalk diagram of the shifting shelves remains on display.']]},
+    cafeteria:{name:'The Unexpected Delivery',intro:'An unlabelled crate arrives while Carol prepares lunch.',choices:[['Help Carol inspect it','The crate is checked and a supply checklist hangs by the counter.'],['Leave it sealed','A sealed crate sits behind the counter with a warning tag.']]},
+    trainingRoom:{name:'The Unstable Practice Dummy',intro:'A training dummy starts moving without anyone touching it.',choices:[['Switch off the mechanism','The dummy is safely disconnected and tagged for repair.'],['Study its movements','A movement diagram is pinned beside the practice dummy.']]}
+  };
+  function dynamicState(){if(!s.dynamicSchoolEvents||typeof s.dynamicSchoolEvents!=='object'||Array.isArray(s.dynamicSchoolEvents))s.dynamicSchoolEvents={};return s.dynamicSchoolEvents;}
+  function dynamicEvent(id){if(schoolBlocked())return;if(!Object.hasOwn(dynamicEvents,id))return schoolMap();const ev=dynamicEvents[id];if(dynamicState()[id]!==undefined)return schoolRoom(id);const root=schoolHeader(ev.name,ev.intro,'LIVE SCHOOL EVENT');const grid=document.createElement('section');grid.className='school-grid';ev.choices.forEach((choice,i)=>schoolCard(grid,choice[0],'Your response will leave a visible change in this room.','dynamicChoice',id+':'+i,'DECISION'));root.append(grid);const tools=document.createElement('div');tools.className='school-tools';tools.append(schoolButton('BACK TO ROOM','schoolRoom',id));root.append(tools);}
+  function dynamicChoice(value){if(schoolBlocked())return;const [id,raw]=String(value||'').split(':');const ev=dynamicEvents[id],i=Number(raw);if(!ev||!Number.isInteger(i)||i<0||i>=ev.choices.length)return schoolMap();if(dynamicState()[id]!==undefined)return schoolRoom(id);dynamicState()[id]=i;persist();update();const root=schoolHeader('SCHOOL EVENT RESOLVED',ev.name,'THE SCHOOL HAS CHANGED');const grid=document.createElement('section');grid.className='school-grid';schoolCard(grid,ev.choices[i][0],ev.choices[i][1],'schoolRoom',id,'LASTING CONSEQUENCE');root.append(grid);const tools=document.createElement('div');tools.className='school-tools';tools.append(schoolButton('CONTINUE EXPLORING','schoolRoom',id));root.append(tools);}
+  function dynamicJournal(){if(schoolBlocked())return;const root=schoolHeader('School Event Log','Your decisions leave lasting changes in each location.','ALPHA 5.0');const grid=document.createElement('section');grid.className='school-grid';for(const [id,ev] of Object.entries(dynamicEvents)){const i=dynamicState()[id];schoolCard(grid,ev.name,i===undefined?'Not resolved yet. Visit this location to investigate.':ev.choices[i][1], 'schoolRoom',id,i===undefined?'AVAILABLE':'RESOLVED');}root.append(grid);const tools=document.createElement('div');tools.className='school-tools';tools.append(schoolButton('BACK TO SCHOOL MAP','schoolMap'));root.append(tools);}
+
+
+  // Alpha 5.1: NPC locations rotate once per School Map opening.
+  // This does not replace original NPC dialogue or relationship progression.
+  const roamingNPCs={leon:{name:'Leon',route:['hallway','library','trainingRoom'],scene:'Leon is checking whether the corridors still match his map.'},ian:{name:'Reading Ian',route:['library','hallway','library'],scene:'Ian has stepped away from his books to inspect the school.'},adam:{name:'Adam',route:['hallway','cafeteria','library'],scene:'Adam is collecting evidence for another investigation.'},badam:{name:'Badam',route:['trainingRoom','hallway','cafeteria'],scene:'Badam is looking for a safe place to test an invention.'}};
+  function roamingState(){if(!s.roamingNPCs||typeof s.roamingNPCs!=='object'||Array.isArray(s.roamingNPCs))s.roamingNPCs={step:0};if(!Number.isSafeInteger(s.roamingNPCs.step)||s.roamingNPCs.step<0)s.roamingNPCs.step=0;return s.roamingNPCs;}
+  function npcLocation(id){const n=roamingNPCs[id];return n?n.route[periodIndex()%n.route.length]:null;}
+  function advanceRoaming(){const r=roamingState();r.step=(r.step+1)%12;persist();updateAtmosphere();}
+  function roamingTalk(id){if(schoolBlocked())return;const n=roamingNPCs[id];if(!n)return schoolMap();const location=npcLocation(id);const root=schoolHeader(n.name,n.scene,'SCHOOL ENCOUNTER');const grid=document.createElement('section');grid.className='school-grid';schoolCard(grid,'Talk to '+n.name,'Open the existing character conversation and relationship memories.','npc',id,'CONVERSATION');schoolCard(grid,'SCHEDULED CONVERSATION',scheduleDialogue(id,location),'npc',id,schoolPeriod().toUpperCase());grid.lastElementChild.querySelector('h3').prepend(periodIcon(schoolPeriod()));schoolCard(grid,'WEATHER REACTION',weatherReaction(id),'npc',id,currentSchoolWeather());grid.lastElementChild.querySelector('h3').prepend(weatherIcon(currentSchoolWeather()));root.append(grid);const tools=document.createElement('div');tools.className='school-tools';tools.append(schoolButton('BACK TO '+(schoolRooms[location]?schoolRooms[location].title:'SCHOOL MAP'),'schoolRoom',location||'hallway'));root.append(tools);}
+
+
+  function periodIcon(period){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('school-icon');svg.classList.add('period-icon');const paths={MORNING:'M3 19h18 M6 16a6 6 0 0 1 12 0 M12 3v3 M4.5 7.5l2.2 2.2 M19.5 7.5l-2.2 2.2 M2 13h2 M20 13h2',LUNCH:'M3 5h18v14H3z M3 12h18 M13 5v14 M6 9h4 M6 16h4 M16 9h2 M16 16h2',AFTERNOON:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l4 2 M4 19l-2 2'};const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paths[period]||paths.MORNING);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;}
+
+  // Fictional in-game conditions, not a real-world weather feed.
+  const schoolWeather=['SUNNY','CLOUDY','RAINY','WINDY'];
+  function weatherIcon(kind){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('school-icon','weather-icon');const paths={SUNNY:'M12 4v2 M12 18v2 M4 12h2 M18 12h2 M6.3 6.3l1.5 1.5 M16.2 16.2l1.5 1.5 M17.7 6.3l-1.5 1.5 M7.8 16.2l-1.5 1.5 M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8',CLOUDY:'M6 18h12a4 4 0 0 0 .2-8A6 6 0 0 0 6.5 11A3.5 3.5 0 0 0 6 18z',RAINY:'M6 15h12a4 4 0 0 0 0-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 0 7z M8 18l-1 3 M13 18l-1 3 M18 18l-1 3',WINDY:'M3 8h12a3 3 0 1 0-3-3 M3 12h17a2 2 0 1 1-2 2 M3 16h9a3 3 0 1 1-3 3'};const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',paths[kind]||paths.SUNNY);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.8');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);return svg;}
+  function updateAtmosphere(){const hud=document.getElementById('school-atmosphere');if(!hud)return;hud.replaceChildren();const period=schoolPeriod();const weather=schoolWeather[roamingState().step%schoolWeather.length];const a=document.createElement('span');a.className='atmos-item';a.append(periodIcon(period),document.createTextNode(period));const b=document.createElement('span');b.className='atmos-item';b.append(weatherIcon(weather),document.createTextNode(weather));hud.append(a,b);}
+  setTimeout(updateAtmosphere,0);
+  const schoolPeriods=['MORNING','LUNCH','AFTERNOON'];
+  function periodIndex(){const r=roamingState();if(!Number.isFinite(r.periodStartedAt)||r.periodStartedAt<=0){r.periodStartedAt=Date.now();r.periodBase=0;persist();}return ((r.periodBase||0)+Math.floor(Math.max(0,Date.now()-r.periodStartedAt)/300000))%3;}
+  function schoolPeriod(){return schoolPeriods[periodIndex()];}
+  let lastPeriodShown=null;
+  setInterval(()=>{const current=schoolPeriod();if(current!==lastPeriodShown){lastPeriodShown=current;updateAtmosphere();const title=document.querySelector('.map-consequence');if(title&&title.textContent.includes('CURRENT SCHOOL PERIOD')){title.replaceChildren(periodIcon(current),document.createTextNode('CURRENT SCHOOL PERIOD: '+current+' | Periods advance every five minutes.'));}}},1000);
+  const scheduleLines={
+    leon:{hallway:['Leon checks the morning route before the corridors get busy.','Leon points out the quickest route through the lunch crowd.','Leon marks a safer route for the journey home.'],library:['Leon compares the library doors against his map.','Leon asks Ian whether the books have moved again.','Leon studies a shortcut scribbled in the margin.'],trainingRoom:['Leon inspects the training exits.','Leon warns that lunch-time training can be risky.','Leon checks the emergency route after practice.']},
+    ian:{library:['Ian sorts books before the first lesson.','Ian searches for a reference while everyone else eats.','Ian files the afternoon discoveries.'],hallway:['Ian carries a stack of books between classrooms.','Ian complains that the hallway is too noisy to read.','Ian checks a strange notice on the wall.']},
+    adam:{hallway:['Adam searches for clues near the lockers.','Adam watches for suspicious movement at lunch.','Adam reviews the evidence he collected today.'],cafeteria:['Adam investigates the breakfast delivery records.','Adam questions the cafeteria supply list.','Adam checks receipts for contradictions.'],library:['Adam searches the archives for evidence.','Adam asks Ian about an old school report.','Adam compares his notes with library records.']},
+    badam:{trainingRoom:['Badam calibrates a machine before lessons.','Badam tests whether the equipment survives lunch break.','Badam powers down the experiment for the day.'],hallway:['Badam wheels a suspicious device past the lockers.','Badam promises the machine is completely safe.','Badam checks for scorch marks on the floor.'],cafeteria:['Badam hunts for spare parts near the kitchen.','Badam insists his invention is not responsible for the lunch queue.','Badam takes measurements for a new experiment.']}
+  };
+  // Weather dialogue uses the same fictional conditions shown in the central HUD.
+  function currentSchoolWeather(){return schoolWeather[roamingState().step%schoolWeather.length];}
+  const weatherLines={
+    leon:{SUNNY:'Clear skies make the routes easy to follow. Let us check the map while we can.',CLOUDY:'These clouds make the windows look like mirrors. Keep an eye on the corridor signs.',RAINY:'Rain has made the courtyard slippery. I have marked an indoor route for you.',WINDY:'The wind keeps flipping my map pages. Stay close to the marked corridors.'},
+    ian:{SUNNY:'The sunlight is perfect for reading, provided it does not fade the old pages.',CLOUDY:'Cloudy light is kinder to the books. The Library feels quieter today.',RAINY:'Rain against the windows makes an excellent soundtrack for a paradox.',WINDY:'A gust scattered my notes. Please do not let the pages escape the Library.'},
+    adam:{SUNNY:'With this much sunlight, any suspicious chair movement will cast a shadow.',CLOUDY:'The clouds are hiding the evidence. Or perhaps that is what the chair wants.',RAINY:'Wet footprints in the Hallway? That could be the clue I needed.',WINDY:'If the chair moves today, Badam will blame the wind. I am taking notes.'},
+    badam:{SUNNY:'Solar-powered chaos! I should build something before the clouds arrive.',CLOUDY:'Perfect conditions for testing my mysterious cloud-powered machine.',RAINY:'Water and electronics do not mix. Apparently I needed that reminder.',WINDY:'Free energy! I wonder how fast a wind-powered training dummy could spin.'}
+  };
+  function weatherReaction(id){const weather=currentSchoolWeather();return (weatherLines[id]&&weatherLines[id][weather])||'The weather is changing around the school.';}
+  function scheduleDialogue(id,location){const lines=scheduleLines[id]&&scheduleLines[id][location];return lines?lines[roamingState().step%3]:'This character is following their school timetable.';}
+  function npcTimetable(){if(schoolBlocked())return;const root=schoolHeader('NPC Timetable','Locations change when you reopen the School Map. The schedule follows school periods, not real-world time.','SCHOOL SCHEDULE');const grid=document.createElement('section');grid.className='school-grid';for(const [id,n] of Object.entries(roamingNPCs)){const route=n.route.map((room,i)=>schoolPeriods[i]+': '+(schoolRooms[room]?schoolRooms[room].title:room)).join(' | ');schoolCard(grid,n.name,route,'roamingTalk',id,npcLocation(id)===n.route[roamingState().step%3]?'CURRENT: '+schoolPeriod():'TIMETABLE');const card=grid.lastElementChild;const heading=card.querySelector('h3');heading.prepend(periodIcon(schoolPeriod()));}root.append(grid);root.append(schoolButton('BACK TO SCHOOL MAP','schoolMap'));}
+
+
+
+const chronicleSide=[['bookmark','The Missing Bookmark'],['chair','The Cheating Chair'],['badam',"Badam's Master Plan"],['bakes','Chicken Bake Shortage'],['compass',"Leon's Lost Compass"]];
+const chroniclePeople=[['leonQuests','Leon'],['ianQuests','Reading Ian'],['adamQuests','Adam'],['badamQuests','Badam']];
+function chronicleRecords(){
+ const records=[];
+ for(const [id,name] of chronicleSide)records.push({key:'side:'+id,name,category:'Side quests',value:(s.sideQuests||{})[id]});
+ for(const [id,name] of chroniclePeople)records.push({key:'person:'+id,name,category:'Relationships',value:s[id]});
+ for(const [id,value] of Object.entries(s.groupEvents||{}))records.push({key:'group:'+id,name:({map:'The Impossible Map',chair:'The Great Chair Debate',shortcut:'The Unsafe Shortcut'})[id]||id,category:'Group events',value});
+ for(const [id,value] of Object.entries(s.dynamicSchoolEvents||{}))records.push({key:'dynamic:'+id,name:({hallway:'The Wandering Noticeboard',library:'The Whispering Shelves',cafeteria:'The Unexpected Delivery',trainingRoom:'The Unstable Practice Dummy'})[id]||id,category:'School events',value});
+ return records;
+}
+function chronicleDescription(record){
+ const v=record.value, key=record.key;
+ if(v===undefined||v===null||v===false)return 'Not completed yet. Continue exploring to discover this story.';
+ if(key.startsWith('side:')){
+   const id=key.slice(5),index=v==='outcome0'?0:v==='outcome1'?1:-1;
+   if(index>=0){const branch=questBranches[id]&&questBranches[id][index];const effect=lastingFor(id);return 'Your chosen outcome: '+(branch?branch[1]:'Choice '+(index+1))+'. '+(effect||'Your decision remains recorded in the school.');}
+   return v==='done'?'Completed in an earlier save. The original choice was not recorded.':'Quest progress: '+String(v);
+ }
+ if(key.startsWith('person:')){
+   if(typeof v!=='object')return 'Recorded progress: '+String(v);
+   return 'Relationship milestones and choices recorded:\n'+Object.entries(v).map(([name,state])=>name+': '+(typeof state==='object'?JSON.stringify(state):String(state))).join('\n');
+ }
+ if(key.startsWith('group:')){
+   if(key==='group:shortcut')return v==='risk'?'You chose the risky shortcut. A warning remains in the Training Room.':'You stabilised the shortcut. A safer route diagram remains in the Training Room.';
+   return 'The group event was recorded. Its effects remain visible in the school.';
+ }
+ if(key.startsWith('dynamic:'))return 'Recorded school event outcome: '+String(v)+'. Revisit this location to see its lasting consequence.';
+ return 'Recorded outcome: '+String(v);
+}
+function schoolChronicle(){
+ show('School Chronicle','Select an entry to review its saved choices and consequences.',[]);
+ const root=$('game'),records=chronicleRecords();
+ const completed=records.filter(r=>r.value!==undefined&&r.value!==null&&r.value!==false).length;
+ const summary=document.createElement('section');summary.className='chronicle-summary';summary.textContent=completed+' of '+records.length+' recorded stories. Select a category or search by name.';root.append(summary);
+ const search=document.createElement('input');search.type='search';search.placeholder='Search Chronicle entries';search.setAttribute('aria-label','Search Chronicle entries');search.className='chronicle-search';root.append(search);
+ const filter=document.createElement('select');filter.className='chronicle-filter';filter.setAttribute('aria-label','Filter Chronicle entries');
+ for(const [label,value] of [['All entries','all'],['Recorded only','recorded'],['Not started','new']]){const o=document.createElement('option');o.value=value;o.textContent=label;filter.append(o);}root.append(filter);
+ const update=()=>{for(const btn of root.querySelectorAll('.chronicle-entry')){const r=records.find(x=>x.key===btn.dataset.arg);const recorded=r&&r.value!==undefined&&r.value!==null&&r.value!==false;btn.hidden=!(r.name.toLowerCase().includes(search.value.toLowerCase())&&(filter.value==='all'||(filter.value==='recorded'&&recorded)||(filter.value==='new'&&!recorded)));}};
+ const tracker=document.createElement('button');tracker.dataset.action='consequenceTracker';tracker.textContent='View Consequence Tracker';root.insertBefore(tracker,root.firstChild);
+ search.addEventListener('input',update);filter.addEventListener('change',update);
+ for(const category of ['Side quests','Relationships','Group events','School events']){
+  const section=document.createElement('section');section.className='chronicle-section';
+  const h=document.createElement('h3');h.textContent=category;section.append(h);
+  const subset=records.filter(r=>r.category===category);
+  if(!subset.length){const p=document.createElement('p');p.textContent='No events recorded yet.';section.append(p);}
+  for(const r of subset){const btn=document.createElement('button');btn.className='chronicle-entry';btn.dataset.action='chronicleDetail';btn.dataset.arg=r.key;
+   const status=r.value===undefined||r.value===null||r.value===false?'Not started':'Recorded';btn.textContent=r.name+'  |  '+status+'  |  View details';section.append(btn);}
+  root.append(section);
+ }
+ const back=document.createElement('button');back.textContent='Return to Hub';back.dataset.action='hub';root.append(back);
+}
+const chroniclePrologues={
+ 'side:bookmark':'A missing bookmark disrupted the Library. Reading Ian needed someone to decide what should be restored and what should remain hidden.',
+ 'side:chair':'A suspicious chair turned the Hallway into an investigation. Adam was determined to uncover the truth.',
+ 'side:badam':'Badam built a machine with more ambition than safety precautions. Its fate was left in your hands.',
+ 'side:bakes':'The Cafeteria faced a shortage, and the next delivery became a test of priorities.',
+ 'side:compass':'Leon lost his compass, leaving the school routes open to interpretation.',
+ 'person:leonQuests':'Leon began as a guide. The missing map, hidden shortcut and final promise tested how far you would trust him.',
+ 'person:ianQuests':'Ian followed a trail from an unfinished chapter to a forbidden shelf and one final page.',
+ 'person:adamQuests':'Adam collected clues, followed the chair and faced a choice about what to reveal.',
+ 'person:badamQuests':'Badam repaired a machine, experimented with chaos and made one final invention.',
+ 'group:map':'Leon and Ian compared a map with a book that disagreed about the school itself.',
+ 'group:chair':'Adam and Badam argued over the evidence behind the moving chair.',
+ 'group:shortcut':'Leon and Badam considered a shortcut that might not be safe.',
+ 'dynamic:hallway':'A noticeboard began moving around the Hallway.',
+ 'dynamic:library':'Books shifted across the Library shelves without explanation.',
+ 'dynamic:cafeteria':'An unexpected delivery arrived at the Cafeteria.',
+ 'dynamic:trainingRoom':'A practice dummy behaved unpredictably in the Training Room.'
+};
+function chroniclePrologue(record){return chroniclePrologues[record.key]||'Another chapter in the changing school.';}
+function chronicleAfterword(record){
+ if(record.value===undefined||record.value===null||record.value===false)return '';
+ const branches={"side:bookmark": ["Ian's bookmark was returned. The Library can rebuild its index.", "The notes were kept. Private research remains outside the Library's usual records."], "side:chair": ["The Hallway now carries the public warning chosen during the investigation.", "The Hallway now reflects the safer route chosen during the investigation."], "side:badam": ["Badam's experiment was handled cautiously.", "Badam's machine was redirected, leaving a different consequence."], "side:bakes": ["The Cafeteria supplies were restored.", "The Cafeteria supplies were redirected."], "side:compass": ["Leon's compass was handled with care.", "Leon's compass was investigated further."]};
+ const v=record.value;
+ if(branches[record.key]&&(v==='outcome0'||v==='outcome1'))return branches[record.key][v==='outcome0'?0:1];
+ return '';
+}
+const consequenceLocations={
+ 'Hallway':['side:chair','side:compass','group:chair','dynamic:hallway'],
+ 'Library':['side:bookmark','group:map','dynamic:library'],
+ 'Cafeteria':['side:bakes','dynamic:cafeteria'],
+ 'Training Room':['side:badam','group:shortcut','dynamic:trainingRoom']
+};
+function consequenceSummaries(root,records){
+ const saved=r=>r.value!==undefined&&r.value!==null&&r.value!==false;
+ const recorded=records.filter(saved);
+ const heading=document.createElement('h3');heading.textContent='Your School at a Glance';root.append(heading);
+ const overview=document.createElement('p');overview.className='chronicle-opening';
+ overview.textContent=recorded.length+' of '+records.length+' tracked decisions and events recorded across four school locations.';root.append(overview);
+ for(const [place,keys] of Object.entries(consequenceLocations)){
+  const entries=keys.map(k=>records.find(r=>r.key===k)).filter(Boolean);
+  const finished=entries.filter(saved);
+  const section=document.createElement('section');section.className='chronicle-section';
+  const title=document.createElement('h3');title.textContent=place+' ('+finished.length+'/'+entries.length+')';section.append(title);
+  if(!finished.length){const empty=document.createElement('p');empty.textContent='No recorded changes here yet.';section.append(empty);}
+  for(const record of finished){
+   const row=document.createElement('button');row.className='chronicle-entry';row.dataset.action='chronicleDetail';row.dataset.arg=record.key;
+   const name=document.createElement('strong');name.textContent=record.title||record.name||record.key;row.append(name);
+   const detail=document.createElement('span');detail.style.display='block';
+   detail.textContent=chronicleAfterword(record)||chronicleDescription(record)||'Event recorded. Open to review the outcome.';row.append(detail);section.append(row);
+  }
+  const pending=entries.length-finished.length;
+  if(pending){const note=document.createElement('p');note.textContent=pending+' event'+(pending===1?'':'s')+' not yet recorded.';section.append(note);}
+  root.append(section);
+ }
+}
+const locationStoryOpenings={
+ 'Hallway':'Every notice, misplaced compass and suspicious chair has left a mark on the busiest corridor.',
+ 'Library':'Between missing notes and impossible maps, the Library has become a record of what you chose to uncover.',
+ 'Cafeteria':'Deliveries and supplies tell the story of who received help, and what was changed along the way.',
+ 'Training Room':'Experiments and shortcuts have turned the Training Room into a record of risks taken and avoided.'
+};
+function locationStory(place){
+ if(!Object.prototype.hasOwnProperty.call(consequenceLocations,place))return consequenceTracker();
+ const records=chronicleRecords();
+ const entries=consequenceLocations[place].map(k=>records.find(r=>r.key===k)).filter(Boolean);
+ const recorded=r=>r.value!==undefined&&r.value!==null&&r.value!==false;
+ const finished=entries.filter(recorded);
+ show(place+' Story','SCHOOL CHRONICLE / LOCATION STORIES',[]);
+ const root=$('game');
+ const intro=document.createElement('p');intro.className='chronicle-opening';intro.textContent=locationStoryOpenings[place];root.append(intro);
+ const status=document.createElement('p');status.className='location-story-status';status.textContent=finished.length+' of '+entries.length+' story threads recorded here.';root.append(status);
+ const meter=document.createElement('progress');meter.className='location-story-progress';meter.max=entries.length||1;meter.value=finished.length;meter.setAttribute('aria-label',place+' story progress');root.append(meter);
+ const recap=document.createElement('section');recap.className='chronicle-section location-story-recap';
+ const recapTitle=document.createElement('h3');recapTitle.textContent='What Your Choices Changed';recap.append(recapTitle);
+ const recapText=document.createElement('p');recapText.textContent=finished.length?'The following recorded decisions shaped this location. Select a chapter below to read its full account.':'No recorded decisions have changed this location yet.';recap.append(recapText);
+ for(const r of finished){const detail=chronicleAfterword(r)||chronicleDescription(r);if(!detail)continue;const p=document.createElement('p');p.textContent=r.name+': '+detail;recap.append(p);}root.append(recap);
+ const features=document.createElement('section');features.className='chronicle-section location-story-features';
+ const featureTitle=document.createElement('h3');featureTitle.textContent='Location Story Features';features.append(featureTitle);
+ const next=document.createElement('p');next.textContent=finished.length===entries.length?'All known story threads in this location are recorded.':(entries.length-finished.length)+' story thread(s) remain to be discovered in this location.';features.append(next);
+ const categoryCounts={};for(const r of finished){const type=r.key.split(':')[0];const label=type==='side'?'Side quests':type==='group'?'Group events':'School events';categoryCounts[label]=(categoryCounts[label]||0)+1;}
+ const tally=document.createElement('p');tally.textContent=Object.entries(categoryCounts).map(([label,count])=>label+': '+count).join(' | ')||'No chapters recorded yet.';features.append(tally);
+ const toggle=document.createElement('button');toggle.type='button';toggle.textContent='Show Chapter Preview';toggle.setAttribute('aria-expanded','false');features.append(toggle);
+ const preview=document.createElement('div');preview.hidden=true;preview.className='location-story-preview';
+ for(const r of entries){const p=document.createElement('p');const done=recorded(r);p.textContent=(done?'RECORDED: ':'UNDISCOVERED: ')+r.name+(done?' - '+(chronicleAfterword(r)||chronicleDescription(r)||'Chapter recorded.'):' - Complete the related event to reveal this chapter.');preview.append(p);}
+ toggle.addEventListener('click',()=>{preview.hidden=!preview.hidden;toggle.textContent=preview.hidden?'Show Chapter Preview':'Hide Chapter Preview';toggle.setAttribute('aria-expanded',String(!preview.hidden));});
+ features.append(preview);root.append(features);
+ const chapter=document.createElement('section');chapter.className='chronicle-section';
+ const heading=document.createElement('h3');heading.textContent='Your Story So Far';chapter.append(heading);
+ if(!finished.length){const empty=document.createElement('p');empty.textContent='Your story here has not been written yet. Explore this location and make a decision to begin.';chapter.append(empty);}
+ finished.forEach((r,index)=>{
+  const p=document.createElement('p');p.className='location-story-chapter';
+  const title=document.createElement('strong');title.textContent='Chapter '+(index+1)+': '+r.name; p.append(title);
+  const description=document.createElement('span');description.style.display='block';description.textContent=chronicleAfterword(r)||chronicleDescription(r)||'This event is recorded in your Chronicle.';p.append(description);
+  chapter.append(p);
+  const link=document.createElement('button');link.className='chronicle-entry';link.dataset.action='chronicleDetail';link.dataset.arg=r.key;link.textContent='Read '+r.name;chapter.append(link);
+ });
+ root.append(chapter);
+ const remaining=entries.filter(r=>!recorded(r));
+ if(remaining.length){const pending=document.createElement('section');pending.className='chronicle-section';const h=document.createElement('h3');h.textContent='Stories Yet to Unfold';pending.append(h);for(const r of remaining){const p=document.createElement('p');p.textContent=r.name+' - not recorded';pending.append(p);}root.append(pending);}
+ const back=document.createElement('button');back.dataset.action='consequenceTracker';back.textContent='Back to Consequence Tracker';root.append(back);
+ const other=document.createElement('nav');other.className='location-story-nav';other.setAttribute('aria-label','Other location stories');for(const name of Object.keys(consequenceLocations)){if(name===place)continue;const b=document.createElement('button');b.dataset.action='locationStory';b.dataset.arg=name;b.textContent='Read '+name+' Story';other.append(b);}root.append(other);
+}
+function consequenceTracker(){
+ const records=chronicleRecords().filter(r=>r.key.startsWith('side:')||r.key.startsWith('group:')||r.key.startsWith('dynamic:'));
+ show('Consequence Tracker','SCHOOL CHRONICLE / CONSEQUENCES',[]);
+ const root=$('game');
+ const total=records.filter(r=>r.value!==undefined&&r.value!==null&&r.value!==false).length;
+ const summary=document.createElement('p');summary.className='chronicle-opening';summary.textContent=total+' recorded events and quests. Consequences are read from your existing save.';root.append(summary);
+ consequenceSummaries(root,records);
+ const storyHeading=document.createElement('h3');storyHeading.textContent='Location Stories';root.append(storyHeading);
+ for(const place of Object.keys(consequenceLocations)){const button=document.createElement('button');button.dataset.action='locationStory';button.dataset.arg=place;button.textContent='Read '+place+' Story';root.append(button);}
+ const categories=[['Side quests','side:'],['Group events','group:'],['School events','dynamic:']];
+ for(const [title,prefix] of categories){
+  const section=document.createElement('section');section.className='chronicle-section';const h=document.createElement('h3');h.textContent=title;section.append(h);
+  for(const r of records.filter(x=>x.key.startsWith(prefix))){
+   const row=document.createElement('button');row.className='chronicle-entry';row.dataset.action='chronicleDetail';row.dataset.arg=r.key;
+   const recorded=r.value!==undefined&&r.value!==null&&r.value!==false;
+   row.textContent=r.name+' | '+(recorded?'Recorded: '+(typeof r.value==='string'?r.value:'completed'):'Not recorded');section.append(row);
+  }
+  root.append(section);
+ }
+ const back=document.createElement('button');back.dataset.action='schoolChronicle';back.textContent='Back to Chronicle';root.append(back);
+}
+function chronicleDetail(key){
+ const record=chronicleRecords().find(r=>r.key===key);if(!record)return schoolChronicle();
+ show(record.name,'SCHOOL CHRONICLE / '+record.category.toUpperCase(),[]);
+ const root=$('game'),panel=document.createElement('section');panel.className='chronicle-section';
+ const chapter=document.createElement('p');chapter.className='chronicle-chapter';chapter.textContent='CHAPTER: '+record.category.toUpperCase();panel.append(chapter);
+ const opening=document.createElement('p');opening.className='chronicle-opening';opening.textContent=chroniclePrologue(record);panel.append(opening);
+ const heading=document.createElement('h3');heading.textContent='Your recorded outcome';panel.append(heading);
+ const text=document.createElement('p');text.className='chronicle-detail-text';text.textContent=chronicleDescription(record);panel.append(text);
+ const afterword=chronicleAfterword(record);
+ if(afterword){const label=document.createElement('h3');label.textContent='What changed';panel.append(label);const recap=document.createElement('p');recap.className='chronicle-opening';recap.textContent=afterword;panel.append(recap);}
+ root.append(panel);
+ const back=document.createElement('button');back.dataset.action='schoolChronicle';back.textContent='Back to Chronicle';root.append(back);
+}
+
+const actions={locationStory,consequenceTracker,schoolChronicle,chronicleDetail,npcTimetable,roamingTalk,dynamicEvent,dynamicChoice,dynamicJournal,groupEvents,groupStart,groupWrong,groupFinish,badamQuests,badamQuest,badamRepair,badamSetting,badamMachine,badamFinal,adamQuests,adamQuest,adamClue,adamTrack,adamEvidence,adamFinal,ianQuests,ianQuest,ianChapter,ianShelfStep,ianShelf,ianLastPage,leonQuests,leonLocked,leonQuest,leonMapStep,leonShortcut,leonFinal,relationshipJournal,alpha3Arena,alpha3Start,alpha3Action,schoolConsequences,questJournal,questDetail,questAccept,questChoice,schoolMap,schoolRoom,schoolInspect,schoolCarol,schoolTrainingStatus,tutorial,tutorialAction,teacherChoice,consequenceChoice,garyChoice,help,defend,puzzles,puzzle,answer,hub,npcs,npc,talk,give,borrow,debate,fund,shop,shopTalk,buy,inventory,training,train,stage,fight,attack,heal,pass,retreat,escape,end,achievements,save,sheet,import:importSave,restart};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;const fn=actions[b.dataset.action];if(fn)fn(b.dataset.arg);});
 try{const raw=localStorage.getItem(KEY);if(raw){const old=JSON.parse(raw);if(old&&Number.isInteger(old.stage)&&old.stage>=0&&old.stage<=5&&Array.isArray(old.ach)){s={...defaults(),...old,boss:null,puzzles:old.puzzles||{},attempts:old.attempts||{}};}}}catch(e){notice('Previous save was invalid; starting fresh.');s=defaults();}
 clamp();if(checkForcedEnding()){}else if(s.ending)endingScreen();else {let seen=false;try{seen=localStorage.getItem(TUTORIAL_KEY)==='yes';}catch(e){}if(s.garyInspectionActive)garyInspection();else if(s.activeConsequence)consequenceEvent();else if(s.teacherEventActive)teacherEvent();else if(seen)hub();else tutorial();}
@@ -464,7 +1146,7 @@ clamp();if(checkForcedEnding()){}else if(s.ending)endingScreen();else {let seen=
   const content='<!doctype html>\n'+copy.outerHTML;
   const blob=new Blob([content],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='Natalijaverse_Ultimate_Deluxe_v5.0.html';
+  const a=document.createElement('a');a.href=url;a.download='Natalijaverse_Ultimate_Deluxe_v6.0_Alpha1.1.html';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
  });
